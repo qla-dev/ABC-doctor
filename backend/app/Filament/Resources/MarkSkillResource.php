@@ -8,8 +8,7 @@ use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Actions\EditAction;
 class MarkSkillResource extends Resource {
- protected static string|\UnitEnum|null $navigationGroup = 'Mark Skills';
- protected static ?string $navigationLabel = 'Manage skills';
+ protected static string|\UnitEnum|null $navigationGroup = 'General';
  protected static ?string $model=MarkSkill::class;
  public static function canAccess(): bool { return (bool)auth()->user()?->is_admin; }
  public static function canCreate(): bool { return false; }

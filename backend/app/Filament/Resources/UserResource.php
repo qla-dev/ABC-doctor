@@ -15,9 +15,7 @@ use Filament\Tables\Table;
 
 class UserResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Users';
-
-    protected static ?string $navigationLabel = 'Manage users';
+    protected static string|\UnitEnum|null $navigationGroup = 'General';
 
     protected static ?string $model = User::class;
 
