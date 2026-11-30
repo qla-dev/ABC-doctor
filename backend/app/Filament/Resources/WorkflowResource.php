@@ -19,6 +19,10 @@ use Filament\Tables\Table;
 
 class WorkflowResource extends Resource
 {
+    protected static string|\UnitEnum|null $navigationGroup = 'Workflows';
+
+    protected static ?string $navigationLabel = 'Manage workflows';
+
     protected static ?string $model = Workflow::class;
 
     public static function canAccess(): bool

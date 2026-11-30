@@ -23,6 +23,10 @@ use Filament\Tables\Table;
 
 class ScenarioCaseResource extends Resource
 {
+    protected static string|\UnitEnum|null $navigationGroup = 'Scenario Cases';
+
+    protected static ?string $navigationLabel = 'Manage cases';
+
     protected static ?string $model = ScenarioCase::class;
 
     public static function canAccess(): bool
