@@ -8,20 +8,31 @@ use App\Models\MarkSkill;
 use App\Services\MarkResponder;
 use App\Services\PatientCases;
 use App\Support\ApiResponse;
+use App\Support\HandbookStudy;
 use App\Support\PatientVoice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ConversationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $filter = $request->validate(['study_kind' => ['sometimes', Rule::in(HandbookStudy::KINDS)]]);
         $conversations = Conversation::query()->where('user_id', $request->user()->id)
             ->with('skill')
             ->when($request->query('skill'), fn ($q, $key) => $q->whereHas('skill', fn ($s) => $s->where('key', $key)))
+            ->when($filter['study_kind'] ?? null, function ($query, string $kind) {
+                $query->where(function ($context) use ($kind) {
+                    $context->where('context', 'like', "handbook-study:{$kind}:%");
+                    if ($kind === 'multiple') {
+                        $context->orWhere('context', 'like', 'handbook-quiz:%');
+                    }
+                })->whereHas('messages', fn ($messages) => $messages->where('role', 'assistant')->whereNotNull('meta->quiz'));
+            })
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
-            ->limit(50)
+            ->when(! isset($filter['study_kind']), fn ($query) => $query->limit(50))
             ->get();
 
         return ApiResponse::ok($conversations, 'Conversations.', ['count' => $conversations->count()]);

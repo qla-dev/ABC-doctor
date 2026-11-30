@@ -96,4 +96,37 @@ class HandbookTest extends TestCase
         Http::assertSentCount(3);
         Http::assertSent(fn ($request) => str_contains($request['messages'][1]['content'], 'First question?'));
     }
+
+    public function test_generated_study_history_filters_formats_and_excludes_empty_threads(): void
+    {
+        config(['services.openrouter.key' => 'test']);
+        $this->actingAs(User::factory()->create(), 'sanctum');
+        $items = [
+            'multiple' => ['question' => 'Choose one.', 'options' => ['One', 'Two', 'Three', 'Four'], 'correctIndex' => 0, 'explanation' => 'First explanation.'],
+            'truefalse' => ['question' => 'True or false?', 'correctIndex' => 1, 'explanation' => 'Second explanation.'],
+            'open' => ['question' => 'Explain this.', 'answer' => 'Sample answer.'],
+            'flashcards' => ['question' => 'Recall this.', 'answer' => 'Back of card.'],
+        ];
+        $responses = Http::sequence();
+        foreach ($items as $item) {
+            $responses->push(['choices' => [['message' => ['content' => json_encode($item)]]]]);
+        }
+        Http::fake(['*/chat/completions' => $responses]);
+
+        $start = fn ($kind) => $this->postJson('/api/conversations', [
+            'skill' => 'study_buddy', 'modality' => 'text', 'context' => "handbook-study:{$kind}:ami",
+        ])->assertCreated()->assertJsonCount(0, 'data.messages')->json('data.id');
+        $start('flashcards');
+        $saved = [];
+        foreach ($items as $kind => $item) {
+            $id = $saved[$kind] = $start($kind);
+            $this->postJson('/api/messages', ['conversation_id' => $id, 'body' => 'Generate one', 'quiz_question' => true])->assertCreated();
+            $this->getJson('/api/conversations/'.$id)->assertOk()->assertJsonPath('data.messages.1.meta.quiz.question', $item['question']);
+        }
+        foreach ($saved as $kind => $id) {
+            $this->getJson('/api/conversations?study_kind='.$kind)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $id);
+        }
+        $this->actingAs(User::factory()->create(), 'sanctum');
+        $this->getJson('/api/conversations?study_kind=flashcards')->assertOk()->assertJsonCount(0, 'data');
+    }
 }
