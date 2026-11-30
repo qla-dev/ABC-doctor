@@ -19,7 +19,7 @@ class HandbookController extends Controller
             ->get();
 
         return ApiResponse::ok([
-            'fields' => $fields->map(fn ($field) => ['id' => $field->slug, 'name' => $field->name]),
+            'fields' => $fields->map(fn ($field) => ['id' => $field->slug, 'name' => $field->name, 'icon' => $field->icon]),
             'topics' => $topics->map(function ($topic) use ($fieldsById) {
                 $field = $fieldsById->get($topic->handbook_field_id);
 

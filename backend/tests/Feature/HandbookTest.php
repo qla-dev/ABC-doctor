@@ -32,6 +32,7 @@ class HandbookTest extends TestCase
         $catalog = $this->getJson('/api/handbook')->assertOk()
             ->assertJsonCount(40, 'data.fields')->assertJsonCount(8, 'data.topics')->json('data');
         $manifest = json_decode(file_get_contents(resource_path('handbook-catalog.json')), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(array_column($manifest['fields'], 'icon', 'id'), array_column($catalog['fields'], 'icon', 'id'));
         $articles = collect($catalog['topics'])->keyBy('id');
         foreach ($manifest['topics'] as $entry) {
             $article = $articles->get($entry['id']);

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class HandbookField extends Model
 {
-    protected $fillable = ['slug', 'name', 'position', 'published'];
+    protected $fillable = ['slug', 'name', 'icon', 'position', 'published'];
 
     protected $casts = ['published' => 'boolean'];
 

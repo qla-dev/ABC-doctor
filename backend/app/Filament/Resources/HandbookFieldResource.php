@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\HandbookFieldResource\Pages\ManageRecords;
 use App\Models\HandbookField;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -31,6 +32,11 @@ class HandbookFieldResource extends Resource
             TextInput::make('name')->required()->maxLength(150),
             TextInput::make('slug')->alphaDash()->required()->maxLength(100)->unique(ignoreRecord: true)
                 ->disabled(fn (string $operation) => $operation === 'edit'),
+            Select::make('icon')->options(function () {
+                $catalog = json_decode(file_get_contents(resource_path('handbook-catalog.json')), true, flags: JSON_THROW_ON_ERROR);
+                return collect($catalog['fields'])->pluck('icon')->unique()->sort()
+                    ->mapWithKeys(fn (string $icon) => [$icon => \Illuminate\Support\Str::headline($icon)])->all();
+            })->searchable()->required()->default('Stethoscope'),
             TextInput::make('position')->integer()->minValue(0)->required()->default(0),
             Toggle::make('published')->default(true),
         ]);
@@ -40,6 +46,7 @@ class HandbookFieldResource extends Resource
     {
         return $table->defaultSort('position')->columns([
             TextColumn::make('name')->searchable()->sortable(),
+            TextColumn::make('icon')->formatStateUsing(fn (string $state) => \Illuminate\Support\Str::headline($state)),
             TextColumn::make('topics_count')->label('Topics')->counts('topics'),
             TextColumn::make('position')->sortable(),
             IconColumn::make('published')->boolean(),

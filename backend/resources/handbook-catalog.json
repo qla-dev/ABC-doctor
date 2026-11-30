@@ -2,163 +2,203 @@
   "fields": [
     {
       "id": "cardiology",
-      "name": "Cardiology"
+      "name": "Cardiology",
+      "icon": "Heart"
     },
     {
       "id": "pulmonology",
-      "name": "Pulmonology"
+      "name": "Pulmonology",
+      "icon": "Wind"
     },
     {
       "id": "internal-medicine",
-      "name": "Internal Medicine"
+      "name": "Internal Medicine",
+      "icon": "Stethoscope"
     },
     {
       "id": "neurology",
-      "name": "Neurology"
+      "name": "Neurology",
+      "icon": "Brain"
     },
     {
       "id": "surgery",
-      "name": "Surgery"
+      "name": "Surgery",
+      "icon": "Scissors"
     },
     {
       "id": "emergency-medicine",
-      "name": "Emergency Medicine"
+      "name": "Emergency Medicine",
+      "icon": "Siren"
     },
     {
       "id": "family-medicine",
-      "name": "Family Medicine"
+      "name": "Family Medicine",
+      "icon": "House"
     },
     {
       "id": "pediatrics",
-      "name": "Pediatrics"
+      "name": "Pediatrics",
+      "icon": "Baby"
     },
     {
       "id": "obstetrics-gynecology",
-      "name": "Obstetrics and Gynecology"
+      "name": "Obstetrics and Gynecology",
+      "icon": "Venus"
     },
     {
       "id": "psychiatry",
-      "name": "Psychiatry"
+      "name": "Psychiatry",
+      "icon": "MessagesSquare"
     },
     {
       "id": "dermatology",
-      "name": "Dermatology"
+      "name": "Dermatology",
+      "icon": "Hand"
     },
     {
       "id": "endocrinology",
-      "name": "Endocrinology"
+      "name": "Endocrinology",
+      "icon": "Droplets"
     },
     {
       "id": "gastroenterology",
-      "name": "Gastroenterology"
+      "name": "Gastroenterology",
+      "icon": "Utensils"
     },
     {
       "id": "nephrology",
-      "name": "Nephrology"
+      "name": "Nephrology",
+      "icon": "Filter"
     },
     {
       "id": "rheumatology",
-      "name": "Rheumatology"
+      "name": "Rheumatology",
+      "icon": "Bone"
     },
     {
       "id": "hematology",
-      "name": "Hematology"
+      "name": "Hematology",
+      "icon": "TestTube"
     },
     {
       "id": "oncology",
-      "name": "Oncology"
+      "name": "Oncology",
+      "icon": "Ribbon"
     },
     {
       "id": "infectious-diseases",
-      "name": "Infectious Diseases"
+      "name": "Infectious Diseases",
+      "icon": "Bug"
     },
     {
       "id": "allergy-immunology",
-      "name": "Allergy and Immunology"
+      "name": "Allergy and Immunology",
+      "icon": "Flower2"
     },
     {
       "id": "geriatrics",
-      "name": "Geriatrics"
+      "name": "Geriatrics",
+      "icon": "Hourglass"
     },
     {
       "id": "anesthesiology",
-      "name": "Anesthesiology"
+      "name": "Anesthesiology",
+      "icon": "Syringe"
     },
     {
       "id": "critical-care",
-      "name": "Critical Care Medicine"
+      "name": "Critical Care Medicine",
+      "icon": "Activity"
     },
     {
       "id": "orthopedics",
-      "name": "Orthopedics"
+      "name": "Orthopedics",
+      "icon": "Accessibility"
     },
     {
       "id": "urology",
-      "name": "Urology"
+      "name": "Urology",
+      "icon": "Waves"
     },
     {
       "id": "ophthalmology",
-      "name": "Ophthalmology"
+      "name": "Ophthalmology",
+      "icon": "Eye"
     },
     {
       "id": "otolaryngology",
-      "name": "Otolaryngology"
+      "name": "Otolaryngology",
+      "icon": "Ear"
     },
     {
       "id": "neurosurgery",
-      "name": "Neurosurgery"
+      "name": "Neurosurgery",
+      "icon": "ScanFace"
     },
     {
       "id": "radiology",
-      "name": "Radiology"
+      "name": "Radiology",
+      "icon": "ScanLine"
     },
     {
       "id": "pathology",
-      "name": "Pathology"
+      "name": "Pathology",
+      "icon": "Microscope"
     },
     {
       "id": "physical-rehabilitation",
-      "name": "Physical Medicine and Rehabilitation"
+      "name": "Physical Medicine and Rehabilitation",
+      "icon": "Dumbbell"
     },
     {
       "id": "palliative-care",
-      "name": "Palliative Care"
+      "name": "Palliative Care",
+      "icon": "HandHeart"
     },
     {
       "id": "preventive-medicine",
-      "name": "Preventive Medicine and Public Health"
+      "name": "Preventive Medicine and Public Health",
+      "icon": "ShieldPlus"
     },
     {
       "id": "occupational-medicine",
-      "name": "Occupational Medicine"
+      "name": "Occupational Medicine",
+      "icon": "BriefcaseMedical"
     },
     {
       "id": "medical-genetics",
-      "name": "Medical Genetics"
+      "name": "Medical Genetics",
+      "icon": "Dna"
     },
     {
       "id": "anatomy",
-      "name": "Anatomy"
+      "name": "Anatomy",
+      "icon": "PersonStanding"
     },
     {
       "id": "physiology",
-      "name": "Physiology"
+      "name": "Physiology",
+      "icon": "HeartPulse"
     },
     {
       "id": "biochemistry",
-      "name": "Biochemistry"
+      "name": "Biochemistry",
+      "icon": "FlaskConical"
     },
     {
       "id": "pharmacology",
-      "name": "Pharmacology"
+      "name": "Pharmacology",
+      "icon": "Pill"
     },
     {
       "id": "microbiology",
-      "name": "Microbiology"
+      "name": "Microbiology",
+      "icon": "Biohazard"
     },
     {
       "id": "immunology",
-      "name": "Immunology"
+      "name": "Immunology",
+      "icon": "ShieldCheck"
     }
   ],
   "topics": [
