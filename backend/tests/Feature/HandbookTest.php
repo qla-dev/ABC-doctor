@@ -8,6 +8,8 @@ use App\Models\HandbookTopic;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -64,5 +66,34 @@ class HandbookTest extends TestCase
 
         $this->assertSame('Updated handbook overview.', $topic->fresh()->content['overview']);
         $this->assertSame($topic->content['treatment'], $topic->fresh()->content['treatment']);
+    }
+
+    public function test_chat_quiz_persists_one_question_per_turn_and_retries_invalid_output(): void
+    {
+        config(['services.openrouter.key' => 'test']);
+        $this->actingAs(User::factory()->create(), 'sanctum');
+        $first = ['question' => 'First question?', 'options' => ['A1', 'B1', 'C1', 'D1'], 'correctIndex' => 1, 'explanation' => 'First explanation.'];
+        $second = ['question' => 'Second question?', 'options' => ['A2', 'B2', 'C2', 'D2'], 'correctIndex' => 2, 'explanation' => 'Second explanation.'];
+        $completion = fn (string $content) => ['choices' => [['message' => ['content' => $content]]]];
+        Http::fake(['*/chat/completions' => Http::sequence()
+            ->push($completion(json_encode($first)))
+            ->push($completion('invalid quiz response'))
+            ->push($completion(json_encode($second)))]);
+
+        $conversation = $this->postJson('/api/conversations', [
+            'skill' => 'study_buddy', 'modality' => 'text', 'context' => 'handbook-quiz:ami',
+        ])->assertCreated()->assertJsonCount(0, 'data.messages')->json('data.id');
+
+        $firstTurn = ['conversation_id' => $conversation, 'body' => 'Quiz me', 'client_turn_id' => (string) Str::uuid(), 'quiz_question' => true];
+        $this->assertEquals($first, $this->postJson('/api/messages', $firstTurn)->assertCreated()->json('data.reply.meta.quiz'));
+        $this->assertEquals($first, $this->postJson('/api/messages', $firstTurn)->assertCreated()->json('data.reply.meta.quiz'));
+
+        $nextTurn = array_replace($firstTurn, ['body' => 'Next question', 'client_turn_id' => (string) Str::uuid()]);
+        $this->postJson('/api/messages', $nextTurn)->assertStatus(503);
+        $this->getJson('/api/conversations/'.$conversation)->assertJsonCount(2, 'data.messages');
+        $this->assertEquals($second, $this->postJson('/api/messages', $nextTurn)->assertCreated()->json('data.reply.meta.quiz'));
+        $this->getJson('/api/conversations/'.$conversation)->assertJsonCount(4, 'data.messages');
+        Http::assertSentCount(3);
+        Http::assertSent(fn ($request) => str_contains($request['messages'][1]['content'], 'First question?'));
     }
 }

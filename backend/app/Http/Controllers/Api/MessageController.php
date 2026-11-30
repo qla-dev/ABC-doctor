@@ -31,9 +31,11 @@ class MessageController extends Controller
             'modality' => ['nullable', 'string', 'in:text,voice'],
             'mode' => ['sometimes', 'required', \App\Support\ConversationMode::RULE],
             'client_turn_id' => ['sometimes', 'required', 'uuid'],
+            'quiz_question' => ['sometimes', 'boolean'],
         ]);
 
         $conversation = Conversation::with('skill')->findOrFail($data['conversation_id']);
+        abort_if(($data['quiz_question'] ?? false) && ! MarkResponder::isHandbookQuiz($conversation), 422, 'This conversation is not a handbook quiz.');
         abort_if($conversation->attempt && $conversation->attempt->status !== 'active',409,'This exercise has ended.');
         // The thread's mode is the default; a request may still name one explicitly.
         if (isset($data['mode'])) \App\Support\ConversationMode::validate($data['mode'], $conversation->skill, false);
@@ -55,7 +57,7 @@ class MessageController extends Controller
                 $conversation = Conversation::whereKey($conversation->id)->lockForUpdate()->firstOrFail();
                 $key = isset($data['client_turn_id']) ? 'turn_'.$data['client_turn_id'] : null;
                 if ($key && ($sent = $conversation->messages()->where('realtime_item_id', $key)->first())) {
-                    abort_unless($sent->body === $data['body'], 409, 'Turn identifier already used.');
+                    abort_unless($sent->body === $data['body'] && ($sent->meta['quiz_question'] ?? false) === (bool) ($data['quiz_question'] ?? false), 409, 'Turn identifier already used.');
                     $reply = $conversation->messages()->where('realtime_item_id', 'reply_'.$data['client_turn_id'])->firstOrFail();
                     return [$sent, $reply, null];
                 }
@@ -64,7 +66,7 @@ class MessageController extends Controller
                     'conversation_id' => $conversation->id, 'role' => Message::ROLE_USER,
                     'body' => $data['body'], 'modality' => $modality,
                     'realtime_item_id' => $key, 'sent_at' => now(),
-                    'meta' => ['mode' => $data['mode'] ?? null, 'status' => 'completed'],
+                    'meta' => ['mode' => $data['mode'] ?? null, 'status' => 'completed'] + (($data['quiz_question'] ?? false) ? ['quiz_question' => true] : []),
                 ]);
                 $reply = $mark->reply($conversation, $sent);
                 if ($key) $reply->update(['realtime_item_id' => 'reply_'.$data['client_turn_id']]);
