@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Jobs\EvaluatePractice;
 use App\Models\Conversation;
+use App\Models\ScenarioCase;
 use App\Models\Workflow;
 use App\Services\Practice;
 use App\Support\ApiResponse;
@@ -26,6 +27,25 @@ class PracticeController extends Controller
         return ApiResponse::ok(null);
     }
 
+    public function scenarios(Request $r)
+    {
+        $data = $r->validate(['workflow_id' => 'sometimes|integer|min:1']);
+        $workflowId = $data['workflow_id'] ?? null;
+
+        $scenarios = ScenarioCase::whereNotNull('published')->where('archived', false)
+            ->whereHas('workflow', fn ($query) => $query->whereNotNull('published')->where('archived', false))
+            ->when($workflowId, fn ($query) => $query->where('workflow_id', $workflowId))
+            ->with('workflow:id,published')
+            ->orderBy('workflow_id')->orderBy('id')->get(['id', 'workflow_id', 'published'])
+            ->map(fn ($case) => [
+                'id' => $case->id,
+                'name' => $case->published['name'],
+                'workflow_name' => $case->workflow->published['name'],
+            ]);
+
+        return ApiResponse::ok($scenarios);
+    }
+
     public function start(Request $r, Practice $p)
     {
         $d = $r->validate([
@@ -34,11 +54,22 @@ class PracticeController extends Controller
             'gender' => 'sometimes|nullable|string|in:any,M,F',
             'age_band' => 'sometimes|nullable|string|in:18-34,35-54,55-74,75+',
             'include_disabled_workflows' => 'sometimes|boolean',
+            'scenario_ids' => 'sometimes|array|min:1',
+            'scenario_ids.*' => 'required|integer|min:1|distinct',
+            'difficulty' => 'sometimes|in:easy,medium,hard',
         ]);
 
         $mode = $d['mode'] ?? 'high_quality_voice';
         \App\Support\ConversationMode::validate($mode, \App\Models\MarkSkill::where('key', 'patient_simulator')->firstOrFail());
-        $conversation = $p->start($r->user(), $d['workflow_id'] ?? null, null, $d['gender'] ?? null, $d['age_band'] ?? null, $r->boolean('include_disabled_workflows'));
+        $conversation = $p->start(
+            $r->user(),
+            workflowId: $d['workflow_id'] ?? null,
+            gender: $d['gender'] ?? null,
+            ageBand: $d['age_band'] ?? null,
+            includeDisabledWorkflows: $r->boolean('include_disabled_workflows'),
+            scenarioIds: $d['scenario_ids'] ?? null,
+            difficulty: $d['difficulty'] ?? null,
+        );
         $conversation->update(['modality' => \App\Support\ConversationMode::input($mode)]);
         if ($mode !== 'high_quality_voice') app(\App\Services\MarkResponder::class)->open($conversation);
         return ApiResponse::ok($conversation->load(['skill', 'messages']), 'Practice started.', [], 201);

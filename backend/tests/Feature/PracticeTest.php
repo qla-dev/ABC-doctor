@@ -95,6 +95,38 @@ class PracticeTest extends TestCase
         $this->postJson('/api/practice/start', [])->assertUnprocessable();
     }
 
+    public function test_scenario_selection_uses_only_published_cases_in_the_requested_workflow(): void
+    {
+        $this->actingAs($this->doctor, 'sanctum');
+        $workflow = Workflow::firstOrFail();
+        $cases = $workflow->cases()->get();
+        $selected = $cases[0];
+        $cases[1]->update(['archived' => true]);
+        $cases[2]->update(['published' => null]);
+        $other = ScenarioCase::where('workflow_id', '!=', $workflow->id)->firstOrFail();
+
+        $this->getJson('/api/practice/scenarios?workflow_id='.$workflow->id)->assertExactJsonStructure([
+            'message', 'data' => [['id', 'name', 'workflow_name']], 'meta', 'errors',
+        ])->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $selected->id);
+
+        foreach ([$cases[1]->id, $cases[2]->id, $other->id] as $unavailableId) {
+            $this->postJson('/api/practice/start', ['workflow_id' => $workflow->id, 'scenario_ids' => [$unavailableId]])->assertUnprocessable();
+        }
+
+        $thread = $this->postJson('/api/practice/start', [
+            'workflow_id' => $workflow->id,
+            'scenario_ids' => [$selected->id],
+            'difficulty' => 'hard',
+            'gender' => 'F',
+            'age_band' => '55-74',
+        ])->assertCreated()->json('data');
+        $attempt = Conversation::findOrFail($thread['id'])->attempt;
+        $this->assertSame($selected->published, $attempt->snapshot['case']);
+        $this->assertSame('hard', $attempt->snapshot['difficulty']);
+        $this->assertSame(['gender' => 'F', 'age_band' => '55-74'], $attempt->snapshot['patient_preferences']);
+        $this->assertStringContainsString('less structured communication style', app(Practice::class)->instructions($attempt));
+    }
+
     public function test_events_finish_and_retries(): void
     {
         Queue::fake();

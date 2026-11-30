@@ -56,6 +56,7 @@ Route::post('purchases/recharge', [PurchaseController::class, 'recharge']);
 
 
 Route::get('practice/workflows', [\App\Http\Controllers\Api\PracticeController::class,'workflows']);
+Route::get('practice/scenarios', [\App\Http\Controllers\Api\PracticeController::class,'scenarios']);
 Route::put('practice/preferences', [\App\Http\Controllers\Api\PracticeController::class,'preferences']);
 Route::post('practice/start', [\App\Http\Controllers\Api\PracticeController::class,'start']);
 Route::get('practice/{conversation}', [\App\Http\Controllers\Api\PracticeController::class,'show']);
