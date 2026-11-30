@@ -33,11 +33,12 @@ class PracticeController extends Controller
             'mode' => ['sometimes', 'required', \App\Support\ConversationMode::RULE],
             'gender' => 'sometimes|nullable|string|in:any,M,F',
             'age_band' => 'sometimes|nullable|string|in:18-34,35-54,55-74,75+',
+            'include_disabled_workflows' => 'sometimes|boolean',
         ]);
 
         $mode = $d['mode'] ?? 'high_quality_voice';
         \App\Support\ConversationMode::validate($mode, \App\Models\MarkSkill::where('key', 'patient_simulator')->firstOrFail());
-        $conversation = $p->start($r->user(), $d['workflow_id'] ?? null, null, $d['gender'] ?? null, $d['age_band'] ?? null);
+        $conversation = $p->start($r->user(), $d['workflow_id'] ?? null, null, $d['gender'] ?? null, $d['age_band'] ?? null, $r->boolean('include_disabled_workflows'));
         $conversation->update(['modality' => \App\Support\ConversationMode::input($mode)]);
         if ($mode !== 'high_quality_voice') app(\App\Services\MarkResponder::class)->open($conversation);
         return ApiResponse::ok($conversation->load(['skill', 'messages']), 'Practice started.', [], 201);

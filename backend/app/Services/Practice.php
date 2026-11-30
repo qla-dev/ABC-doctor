@@ -21,10 +21,15 @@ class Practice
         $record->update(['published' => $data, 'archived' => false]);
     }
 
-    public function start(User $user, ?int $workflowId = null, ?ScenarioCase $preview = null, ?string $gender = null, ?string $ageBand = null): Conversation
+    public function start(User $user, ?int $workflowId = null, ?ScenarioCase $preview = null, ?string $gender = null, ?string $ageBand = null, bool $includeDisabledWorkflows = false): Conversation
     {
-        return DB::transaction(function () use ($user, $workflowId, $preview, $gender, $ageBand) {
-            $workflow = $preview ? $preview->workflow : Workflow::whereNotNull('published')->where('archived', false)->whereNotIn('id', $user->disabled_workflows ?? [])->whereHas('cases', fn ($q) => $q->whereNotNull('published')->where('archived', false))->when($workflowId, fn ($q) => $q->whereKey($workflowId))->inRandomOrder()->first();
+        return DB::transaction(function () use ($user, $workflowId, $preview, $gender, $ageBand, $includeDisabledWorkflows) {
+            $workflow = $preview ? $preview->workflow : Workflow::whereNotNull('published')
+                ->where('archived', false)
+                ->when(! $includeDisabledWorkflows, fn ($q) => $q->whereNotIn('id', $user->disabled_workflows ?? []))
+                ->whereHas('cases', fn ($q) => $q->whereNotNull('published')->where('archived', false))
+                ->when($workflowId, fn ($q) => $q->whereKey($workflowId))
+                ->inRandomOrder()->first();
             abort_unless($workflow, 422, 'Enable a published workflow with available cases.');
             $case = $preview ?? $workflow->cases()->whereNotNull('published')->where('archived', false)->inRandomOrder()->firstOrFail();
             $w = $preview ? $workflow->only('name', 'purpose', 'brief', 'stages', 'criteria', 'advanced') : $workflow->published;

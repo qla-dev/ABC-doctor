@@ -74,6 +74,13 @@ class PracticeTest extends TestCase
         $ids = Workflow::pluck('id')->all();
         $this->putJson('/api/practice/preferences', ['disabled' => $ids])->assertOk();
         $this->postJson('/api/practice/start', [])->assertUnprocessable();
+        $this->postJson('/api/practice/start', ['include_disabled_workflows' => true])->assertCreated();
+        $direct = $this->postJson('/api/practice/start', [
+            'workflow_id' => $ids[0],
+            'include_disabled_workflows' => true,
+        ])->assertCreated()->json('data');
+        $this->assertEquals($ids[0], Conversation::findOrFail($direct['id'])->attempt->workflow_id);
+        $this->postJson('/api/practice/start', [])->assertUnprocessable();
         $this->putJson('/api/practice/preferences', ['disabled' => array_slice($ids, 1)])->assertOk();
         $c = $this->postJson('/api/practice/start', [])->assertCreated()->json('data');
         $a = PracticeAttempt::where('conversation_id', $c['id'])->firstOrFail();
