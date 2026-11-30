@@ -31,6 +31,7 @@ Route::put('auth/profile', [\App\Http\Controllers\Api\AuthController::class,'upd
 Route::post('auth/sign-in-methods/{provider}', [\App\Http\Controllers\Api\AuthController::class,'linkMethod'])->middleware('throttle:10,1');
 Route::delete('auth/sign-in-methods/{provider}', [\App\Http\Controllers\Api\AuthController::class,'unlinkMethod']);
 Route::get('mark/skills', [MarkSkillController::class, 'index']);
+Route::get('handbook', [\App\Http\Controllers\Api\HandbookController::class, 'index']);
 
 Route::get('conversations', [ConversationController::class, 'index']);
 Route::post('conversations', [ConversationController::class, 'store']);
