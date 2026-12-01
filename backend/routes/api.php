@@ -36,6 +36,7 @@ Route::get('daily-challenge', [\App\Http\Controllers\Api\DailyChallengeControlle
 Route::post('daily-challenge/{challenge}/submit', [\App\Http\Controllers\Api\DailyChallengeController::class, 'submit'])->middleware('throttle:20,1');
 Route::get('daily-challenge/{challenge}/review', [\App\Http\Controllers\Api\DailyChallengeController::class, 'review']);
 Route::post('learning/xp', [\App\Http\Controllers\Api\DailyChallengeController::class, 'syncXp'])->middleware('throttle:45,1');
+Route::post('learning/missed-questions', [\App\Http\Controllers\Api\DailyChallengeController::class, 'missedQuestions']);
 Route::get('learning/leaderboard', [\App\Http\Controllers\Api\DailyChallengeController::class, 'leaderboard']);
 
 Route::get('conversations', [ConversationController::class, 'index']);

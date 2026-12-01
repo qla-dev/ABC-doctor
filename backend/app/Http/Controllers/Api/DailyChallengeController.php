@@ -8,6 +8,7 @@ use App\Models\DailyChallengeAttempt;
 use App\Models\LearningXp;
 use App\Models\User;
 use App\Services\DailyLearning;
+use App\Services\StudyMistakes;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,6 +16,13 @@ use Illuminate\Support\Facades\DB;
 
 class DailyChallengeController extends Controller
 {
+    public function missedQuestions(Request $request): JsonResponse
+    {
+        $data = $request->validate(['message_ids' => ['present', 'array', 'list', 'max:20'], 'message_ids.*' => ['integer', 'min:1']]);
+
+        return ApiResponse::ok(StudyMistakes::forUser($request->user()->id, $data['message_ids']));
+    }
+
     public function today(Request $request): JsonResponse
     {
         $userId = $request->user()->id;

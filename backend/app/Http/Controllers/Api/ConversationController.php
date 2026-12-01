@@ -28,7 +28,7 @@ class ConversationController extends Controller
         $conversations = Conversation::query()->where('user_id', $request->user()->id)
             ->with('skill')
             ->when($request->query('skill'), fn ($q, $key) => $q->whereHas('skill', fn ($s) => $s->where('key', $key)))
-            ->when($kind || $inProgress, function ($query) use ($kind, $inProgress, $quizItems) {
+            ->when($kind || $inProgress, function ($query) use ($kind, $quizItems) {
                 $query->where(function ($context) use ($kind) {
                     foreach ($kind ? [$kind] : HandbookStudy::KINDS as $format) {
                         $context->orWhere('context', 'like', "handbook-study:{$format}:%");
@@ -36,16 +36,24 @@ class ConversationController extends Controller
                     if ($kind === null || $kind === 'multiple') {
                         $context->orWhere('context', 'like', 'handbook-quiz:%');
                     }
+                    $context->orWhere('context', 'like', 'test-study:%');
                 })->whereHas('messages', $quizItems)
                     ->withCount(['messages as study_item_count' => $quizItems]);
-                if ($inProgress) {
-                    $query->whereHas('messages', $quizItems, '<', HandbookStudy::SET_SIZE);
-                }
             })
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
             ->when($kind === null && ! $inProgress, fn ($query) => $query->limit(50))
             ->get();
+
+        if ($kind || $inProgress) {
+            $conversations = $conversations->filter(function ($thread) use ($kind, $inProgress) {
+                $plan = HandbookStudy::testPlan($thread->context);
+                $formats = $plan ? array_unique($plan['kinds']) : [HandbookStudy::fromContext($thread->context)[0] ?? null];
+                $target = $plan ? count($plan['kinds']) : HandbookStudy::SET_SIZE;
+
+                return ($kind === null || $formats === [$kind]) && (! $inProgress || $thread->study_item_count < $target);
+            })->values();
+        }
 
         return ApiResponse::ok($conversations, 'Conversations.', ['count' => $conversations->count()]);
     }
@@ -68,6 +76,9 @@ class ConversationController extends Controller
         ]);
 
         $skill = MarkSkill::where('key', $data['skill'])->firstOrFail();
+        if (str_starts_with($data['context'] ?? '', 'test-study:')) {
+            abort_unless($skill->key === 'study_buddy' && HandbookStudy::testPlan($data['context']), 422, 'Invalid study setup.');
+        }
 
         if (isset($data['mode'])) {
             \App\Support\ConversationMode::validate($data['mode'], $skill);
