@@ -119,28 +119,37 @@ class DailyChallengeController extends Controller
 
     public function leaderboard(Request $request): JsonResponse
     {
-        $ownId = $request->user()->id;
+        $ownId = (int) $request->user()->id;
         $today = DailyLearning::today();
         $completions = DailyChallengeAttempt::get(['user_id', 'day'])->groupBy('user_id');
         $aliases = ['EKG Ninja', 'Dežurna Sova', 'Kralj Kartica', 'Kviz Doktor', 'Brzi Stetoskop'];
+        $ownRow = ['alias' => '', 'self' => true, 'xp' => 0, 'level' => 1, 'best_streak' => 0];
         $ranked = [];
         foreach (LearningXp::cursor() as $progress) {
             $id = (int) $progress->user_id;
             $stats = DailyLearning::summarize($progress->days, $completions->get($id, collect())->pluck('day'), $today);
             if ($stats['xp'] === 0) continue;
-            $ranked[] = [
+            $row = [
                 'alias' => $aliases[$id % count($aliases)].' · '.strtoupper(substr(hash('sha256', (string) $id), 0, 4)),
                 'self' => $id === $ownId,
                 'xp' => $stats['xp'], 'level' => $stats['level'], 'best_streak' => $stats['best_streak'],
             ];
+            $ranked[] = $row;
+            if ($row['self']) $ownRow = $row;
         }
 
-        $rank = function (string $metric) use ($ranked) {
+        $rank = function (string $metric) use ($ranked, $ownRow) {
             $eligible = array_values(array_filter($ranked, fn (array $row) => $row[$metric] > 0));
             usort($eligible, fn (array $a, array $b) => $b[$metric] <=> $a[$metric] ?: $b['xp'] <=> $a['xp'] ?: strcmp($a['alias'], $b['alias']));
 
-            return array_values(array_filter(array_map(fn (array $row, int $index) => $row + ['rank' => $index + 1], $eligible, array_keys($eligible)),
+            $rows = array_values(array_filter(array_map(fn (array $row, int $index) => $row + ['rank' => $index + 1], $eligible, array_keys($eligible)),
                 fn (array $row) => $row['rank'] <= 20 || $row['self']));
+
+            if ($ownRow['xp'] === 0 || $ownRow[$metric] === 0) {
+                $rows[] = $ownRow + ['rank' => null];
+            }
+
+            return $rows;
         };
 
         return ApiResponse::ok(['streak' => $rank('best_streak'), 'level' => $rank('level')]);

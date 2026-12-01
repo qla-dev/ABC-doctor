@@ -42,7 +42,13 @@ class DailyChallengeTest extends TestCase
             'questions' => [['prompt' => 'Question', 'options' => ['A', 'B', 'C', 'D'], 'correct' => 1, 'explanation' => 'Explanation']],
         ]);
 
+        $this->getJson('/api/learning/leaderboard')->assertOk()
+            ->assertJsonPath('data.streak.0.self', true)->assertJsonPath('data.streak.0.rank', null)
+            ->assertJsonPath('data.level.0.self', true)->assertJsonPath('data.level.0.level', 1)->assertJsonPath('data.level.0.rank', null);
         $this->postJson('/api/learning/xp', ['days' => [$day - 1 => 10, $day => 9]])->assertOk();
+        $this->getJson('/api/learning/leaderboard')->assertOk()
+            ->assertJsonPath('data.streak.0.self', true)->assertJsonPath('data.streak.0.rank', null)
+            ->assertJsonPath('data.level.0.self', true)->assertJsonPath('data.level.0.rank', 1);
         $todayResponse = $this->getJson('/api/daily-challenge')->assertOk()
             ->assertJsonPath('data.progress.streak', 0)->assertJsonMissingPath('data.challenge.questions.0.correct');
         $submission = ['revision' => $todayResponse->json('data.challenge.revision'), 'answers' => [0]];
