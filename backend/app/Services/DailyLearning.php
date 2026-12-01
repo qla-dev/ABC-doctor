@@ -54,6 +54,7 @@ class DailyLearning
             'level' => $level,
             'streak' => $last !== null && $last >= $todayOrdinal - 1 ? $run : 0,
             'best_streak' => $best,
+            'streak_days' => $days,
             'week' => array_map(fn (int $day) => [
                 'day' => $day, 'active' => isset($qualified[$day]), 'today' => $day === $todayOrdinal,
             ], range($todayOrdinal - 6, $todayOrdinal)),

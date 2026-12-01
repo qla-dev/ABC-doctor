@@ -18,21 +18,33 @@ class ConversationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $filter = $request->validate(['study_kind' => ['sometimes', Rule::in(HandbookStudy::KINDS)]]);
+        $filter = $request->validate([
+            'study_kind' => ['sometimes', Rule::in(HandbookStudy::KINDS)],
+            'study_in_progress' => ['sometimes', 'boolean'],
+        ]);
+        $quizItems = fn ($messages) => $messages->where('role', 'assistant')->whereNotNull('meta->quiz');
+        $kind = $filter['study_kind'] ?? null;
+        $inProgress = $request->boolean('study_in_progress');
         $conversations = Conversation::query()->where('user_id', $request->user()->id)
             ->with('skill')
             ->when($request->query('skill'), fn ($q, $key) => $q->whereHas('skill', fn ($s) => $s->where('key', $key)))
-            ->when($filter['study_kind'] ?? null, function ($query, string $kind) {
+            ->when($kind || $inProgress, function ($query) use ($kind, $inProgress, $quizItems) {
                 $query->where(function ($context) use ($kind) {
-                    $context->where('context', 'like', "handbook-study:{$kind}:%");
-                    if ($kind === 'multiple') {
+                    foreach ($kind ? [$kind] : HandbookStudy::KINDS as $format) {
+                        $context->orWhere('context', 'like', "handbook-study:{$format}:%");
+                    }
+                    if ($kind === null || $kind === 'multiple') {
                         $context->orWhere('context', 'like', 'handbook-quiz:%');
                     }
-                })->whereHas('messages', fn ($messages) => $messages->where('role', 'assistant')->whereNotNull('meta->quiz'));
+                })->whereHas('messages', $quizItems)
+                    ->withCount(['messages as study_item_count' => $quizItems]);
+                if ($inProgress) {
+                    $query->whereHas('messages', $quizItems, '<', HandbookStudy::SET_SIZE);
+                }
             })
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
-            ->when(! isset($filter['study_kind']), fn ($query) => $query->limit(50))
+            ->when($kind === null && ! $inProgress, fn ($query) => $query->limit(50))
             ->get();
 
         return ApiResponse::ok($conversations, 'Conversations.', ['count' => $conversations->count()]);

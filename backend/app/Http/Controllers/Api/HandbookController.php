@@ -20,6 +20,7 @@ class HandbookController extends Controller
 
         return ApiResponse::ok([
             'fields' => $fields->map(fn ($field) => ['id' => $field->slug, 'name' => $field->name, 'icon' => $field->icon]),
+            'latestTopicIds' => $topics->sortBy([['created_at', 'desc'], ['id', 'desc']])->take(5)->pluck('slug')->values(),
             'topics' => $topics->map(function ($topic) use ($fieldsById) {
                 $field = $fieldsById->get($topic->handbook_field_id);
 

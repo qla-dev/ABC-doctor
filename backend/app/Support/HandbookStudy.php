@@ -6,6 +6,8 @@ class HandbookStudy
 {
     public const KINDS = ['multiple', 'truefalse', 'open', 'flashcards'];
 
+    public const SET_SIZE = 10;
+
     public static function fromContext(?string $context): ?array
     {
         if (preg_match('/^handbook-study:(multiple|truefalse|open|flashcards):([a-zA-Z0-9_-]+)$/D', (string) $context, $match)) {

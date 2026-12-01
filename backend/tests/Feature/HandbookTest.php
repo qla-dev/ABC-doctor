@@ -30,9 +30,13 @@ class HandbookTest extends TestCase
     {
         $this->getJson('/api/handbook')->assertUnauthorized();
         $this->actingAs(User::factory()->create(), 'sanctum');
+        HandbookTopic::where('slug', 'ami')->update(['created_at' => now()->addDay()]);
+        HandbookTopic::where('slug', 'pneumonia')->update(['created_at' => now()->addHours(12)]);
 
         $catalog = $this->getJson('/api/handbook')->assertOk()
-            ->assertJsonCount(40, 'data.fields')->assertJsonCount(8, 'data.topics')->json('data');
+            ->assertJsonCount(40, 'data.fields')->assertJsonCount(8, 'data.topics')
+            ->assertJsonCount(5, 'data.latestTopicIds')->assertJsonPath('data.latestTopicIds.0', 'ami')
+            ->assertJsonPath('data.latestTopicIds.1', 'pneumonia')->json('data');
         $manifest = json_decode(file_get_contents(resource_path('handbook-catalog.json')), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(array_column($manifest['fields'], 'icon', 'id'), array_column($catalog['fields'], 'icon', 'id'));
         $articles = collect($catalog['topics'])->keyBy('id');
@@ -48,7 +52,8 @@ class HandbookTest extends TestCase
         HandbookTopic::where('slug', 'pneumonia')->update(['title' => 'Updated pneumonia title']);
 
         $this->getJson('/api/handbook')->assertOk()->assertJsonCount(39, 'data.fields')
-            ->assertJsonCount(5, 'data.topics')->assertJsonMissing(['id' => 'ami'])
+            ->assertJsonCount(5, 'data.topics')->assertJsonPath('data.latestTopicIds.0', 'pneumonia')
+            ->assertJsonMissing(['id' => 'ami'])
             ->assertJsonMissing(['id' => 'asthma'])->assertJsonFragment(['title' => 'Updated pneumonia title']);
     }
 
@@ -111,6 +116,10 @@ class HandbookTest extends TestCase
         foreach ($items as $item) {
             $responses->push(['choices' => [['message' => ['content' => json_encode($item)]]]]);
         }
+        for ($index = 2; $index <= 11; $index++) {
+            $item = ['question' => "Question {$index}?"] + $items['multiple'];
+            $responses->push(['choices' => [['message' => ['content' => json_encode($item)]]]]);
+        }
         Http::fake(['*/chat/completions' => $responses]);
 
         $start = fn ($kind) => $this->postJson('/api/conversations', [
@@ -126,7 +135,20 @@ class HandbookTest extends TestCase
         foreach ($saved as $kind => $id) {
             $this->getJson('/api/conversations?study_kind='.$kind)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $id);
         }
+        $this->getJson('/api/conversations?study_in_progress=1')->assertOk()->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.0.study_item_count', 1);
+
+        $next = fn () => $this->postJson('/api/messages', ['conversation_id' => $saved['multiple'], 'body' => 'Next', 'quiz_question' => true])->assertCreated();
+        for ($index = 2; $index <= 10; $index++) {
+            $next();
+        }
+        $this->getJson('/api/conversations?study_in_progress=1')->assertOk()->assertJsonCount(3, 'data')
+            ->assertJsonMissing(['id' => $saved['multiple']]);
+        $next()->assertJsonPath('data.reply.meta.quiz.question', 'Question 11?');
+        $this->getJson('/api/conversations?study_kind=multiple')->assertOk()->assertJsonPath('data.0.study_item_count', 11);
+
         $this->actingAs(User::factory()->create(), 'sanctum');
         $this->getJson('/api/conversations?study_kind=flashcards')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/conversations?study_in_progress=1')->assertOk()->assertJsonCount(0, 'data');
     }
 }
