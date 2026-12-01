@@ -10,7 +10,8 @@ class HandbookStudy
 
     public static function testPlan(?string $context): ?array
     {
-        if (! preg_match('/^test-study:(quick|topic|exam|weak|custom):(any|field|topic):([a-zA-Z0-9_-]+):([mtof]{1,80})(?::([0-9]+(?:,[0-9]+){0,19}))?$/D', (string) $context, $match)) {
+        if (! preg_match('/^test-study:(quick|topic|exam|weak|custom):(any|field|topic|topics):([a-zA-Z0-9_-]+(?:,[a-zA-Z0-9_-]+)*):([mtof]{1,80})(?::([0-9]+(?:,[0-9]+){0,19}))?$/D', (string) $context, $match)
+            || ($match[2] !== 'topics' && str_contains($match[3], ','))) {
             return null;
         }
 

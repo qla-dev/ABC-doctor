@@ -151,4 +151,39 @@ class HandbookTest extends TestCase
         $this->getJson('/api/conversations?study_kind=flashcards')->assertOk()->assertJsonCount(0, 'data');
         $this->getJson('/api/conversations?study_in_progress=1')->assertOk()->assertJsonCount(0, 'data');
     }
+
+    public function test_custom_study_uses_the_saved_format_order_and_offers_missed_question_review(): void
+    {
+        config(['services.openrouter.key' => 'test']);
+        $this->actingAs(User::factory()->create(), 'sanctum');
+        $responses = Http::sequence();
+        foreach ([
+            ['question' => 'True or false?', 'correctIndex' => 0, 'explanation' => 'Why it is true.'],
+            ['question' => 'Recall this.', 'answer' => 'Back of card.'],
+            ['question' => 'Explain this.', 'answer' => 'Sample answer.'],
+            ['question' => 'Choose one.', 'options' => ['One', 'Two', 'Three', 'Four'], 'correctIndex' => 0, 'explanation' => 'Why this option.'],
+        ] as $item) {
+            $responses->push(['choices' => [['message' => ['content' => json_encode($item)]]]]);
+        }
+        Http::fake(['*/chat/completions' => $responses]);
+        $thread = $this->postJson('/api/conversations', [
+            'skill' => 'study_buddy', 'modality' => 'text', 'context' => 'test-study:custom:topics:ami,asthma:tfom',
+        ])->assertCreated()->json('data.id');
+        $generate = fn () => $this->postJson('/api/messages', [
+            'conversation_id' => $thread, 'body' => 'Next', 'quiz_question' => true,
+        ])->assertCreated();
+        $first = $generate()->assertJsonPath('data.reply.meta.quiz.kind', 'truefalse');
+        $missed = $first->json('data.reply.id');
+        $second = $generate()->assertJsonPath('data.reply.meta.quiz.kind', 'flashcards');
+        $this->assertEqualsCanonicalizing(['ami', 'asthma'], [$first->json('data.reply.meta.study_topic'), $second->json('data.reply.meta.study_topic')]);
+        $generate()->assertJsonPath('data.reply.meta.quiz.kind', 'open');
+        $this->getJson('/api/conversations?study_in_progress=1')->assertOk()->assertJsonPath('data.0.study_item_count', 3);
+        $generate()->assertJsonPath('data.reply.meta.quiz.options.0', 'One');
+        $this->getJson('/api/conversations?study_in_progress=1')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/conversations?study_kind=flashcards')->assertOk()->assertJsonCount(0, 'data');
+        $this->postJson('/api/learning/missed-questions', ['message_ids' => [$missed]])->assertOk()
+            ->assertJsonPath('data.0.explanation', 'Why it is true.');
+        $this->actingAs(User::factory()->create(), 'sanctum');
+        $this->postJson('/api/learning/missed-questions', ['message_ids' => [$missed]])->assertOk()->assertJsonCount(0, 'data');
+    }
 }

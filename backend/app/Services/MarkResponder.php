@@ -164,7 +164,7 @@ class MarkResponder
         try {
             $generated = $conversation->messages()->where('role', Message::ROLE_ASSISTANT)->whereNotNull('meta->quiz');
             $plan = HandbookStudy::testPlan($conversation->context);
-            $previous = (clone $generated)->reorder('id', 'desc')->limit($plan ? count($plan['kinds']) : self::HISTORY_LIMIT)->pluck('body');
+            $previous = (clone $generated)->reorder('id', 'desc')->limit($plan ? count($plan['kinds']) : self::HISTORY_LIMIT)->get(['body', 'meta']);
             $topics = HandbookTopic::where('published', true)->whereHas('field', fn ($field) => $field->where('published', true));
             $mistake = null;
             $field = null;
@@ -176,13 +176,20 @@ class MarkResponder
                     $mistakes = StudyMistakes::forUser($conversation->user_id, $plan['missed']);
                     $mistake = $mistakes ? $mistakes[$index % count($mistakes)] : null;
                 }
-                if ($plan['scope'] === 'topic') {
+                if ($plan['scope'] === 'topics') {
+                    $topics->whereIn('slug', explode(',', $plan['slug']));
+                    $usedTopics = $previous->pluck('meta.study_topic')->filter()->unique();
+                    $topic = (clone $topics)->whereNotIn('slug', $usedTopics)->inRandomOrder()->first()
+                        ?? $topics->inRandomOrder()->firstOrFail();
+                } elseif ($plan['scope'] === 'topic') {
                     $topic = $topics->where('slug', $plan['slug'])->firstOrFail();
                 } elseif ($plan['scope'] === 'field') {
                     $field = HandbookField::where('published', true)->where('slug', $plan['slug'])->firstOrFail();
                     $topic = $topics->where('handbook_field_id', $field->id)->inRandomOrder()->first();
                 } else {
-                    $topic = $mistake ? null : $topics->inRandomOrder()->first();
+                    $usedTopics = $previous->pluck('meta.study_topic')->filter()->unique();
+                    $topic = $mistake ? null : ((clone $topics)->whereNotIn('slug', $usedTopics)->inRandomOrder()->first()
+                        ?? $topics->inRandomOrder()->first());
                     if (! $topic && ! $mistake) {
                         $field = HandbookField::where('published', true)->inRandomOrder()->firstOrFail();
                     }
@@ -205,7 +212,7 @@ class MarkResponder
                     'field' => $field?->name,
                     'material' => $topic?->content,
                     'missed_question' => $mistake,
-                    'previous_questions' => $previous,
+                    'previous_questions' => $previous->pluck('body'),
                 ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)],
             ], $conversation->skill?->model);
 
@@ -228,7 +235,7 @@ class MarkResponder
 
             return $this->persist($conversation, $quiz['question'], 'text', [
                 'quiz' => $quiz, 'model' => $result['model'], 'usage' => $result['usage'], 'latency_ms' => $result['latency_ms'],
-            ]);
+            ] + ($plan && $topic ? ['study_topic' => $topic->slug] : []));
         } catch (\Throwable $e) {
             throw new \RuntimeException('Quiz question unavailable. Please retry this turn.', 0, $e);
         }
