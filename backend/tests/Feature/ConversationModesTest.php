@@ -19,7 +19,11 @@ class ConversationModesTest extends TestCase
         config(['services.openrouter.key' => 'test', 'services.openai.key' => 'test']);
         Http::preventStrayRequests();
         Http::fake([
-            '*chat/completions' => Http::response(['choices' => [['message' => ['content' => 'Test reply.']]]]),
+            '*chat/completions' => fn ($request) => Http::response(['choices' => [['message' => ['content' =>
+                str_starts_with($request['messages'][0]['content'], 'Write a fictional patient interview')
+                    ? file_get_contents(__DIR__.'/../Fixtures/generated-patient-case.json')
+                    : 'Test reply.',
+            ]]]]),
             '*realtime/client_secrets' => Http::response(['value' => 'test', 'expires_at' => 1, 'session' => ['model' => 'realtime']]),
         ]);
     }

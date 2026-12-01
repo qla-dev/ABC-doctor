@@ -10,8 +10,8 @@
 ## Patient simulation
 
 New `patient_simulator` conversations accept `case_setup` with `specialty` (a published handbook
-field slug or `any`), `gender` (`M`, `F`, or `any`), `ageBand` and `difficulty`. `PatientCases` uses the
-existing cardiology and surgery templates and generates fictional cases for other fields with OpenRouter.
+field slug or `any`), `gender` (`M`, `F`, or `any`), `ageBand` and `difficulty`. `PatientCases` uses
+OpenRouter to generate a fictional patient and case for the selected field and demographics.
 The case is saved as an immutable snapshot in `conversations.patient_case`.
 The API exposes display data as `patient`; the diagnosis and private history stay in the model prompt.
 

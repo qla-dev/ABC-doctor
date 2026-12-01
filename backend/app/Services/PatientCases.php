@@ -5,26 +5,17 @@ namespace App\Services;
 use App\Models\HandbookField;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/** Select once at conversation creation. Persist the entire snapshot, not just a template id. */
+/** Generate a patient once and save their case for the conversation. */
 class PatientCases
 {
     public function __construct(private readonly OpenRouterClient $client) {}
 
     public function create(array $setup = [], ?string $model = null): array
     {
-        $catalog = json_decode(file_get_contents(resource_path('patient-cases.json')), true, flags: JSON_THROW_ON_ERROR);
-        $specialty = $setup['specialty'] ?? 'any';
-        $field = $this->resolveField($specialty);
-        $template = match ($field?->slug) {
-            'cardiology' => 'Cardiology',
-            'surgery' => 'Surgery',
-            null => $specialty,
-            default => null,
-        };
-        $matching = array_values(array_filter($catalog, fn ($case) => $case['specialty'] === $template));
-        $case = $matching ? Arr::random($matching) : null;
+        $field = $this->resolveField($setup['specialty'] ?? 'any');
         $gender = ($setup['gender'] ?? 'any') === 'any' ? Arr::random(['M', 'F']) : $setup['gender'];
         [$low, $high] = match ($setup['ageBand'] ?? '35-54') {
             '18-34' => [18, 34], '55-74' => [55, 74], '75+' => [75, 92], default => [35, 54],
@@ -32,53 +23,27 @@ class PatientCases
         $age = random_int($low, $high);
         $difficulty = $setup['difficulty'] ?? 'medium';
 
-        // The old templates contain sex/age-specific details. Do not give a young patient
-        // a 30-year smoking history or a male patient a menstrual/pregnancy history.
-        if ($case === null) {
-            $case = $this->generate($field, $age, $gender, $difficulty, $model);
-        } elseif ($case['specialty'] === 'Cardiology') {
-            $years = min(30, $age - 18);
-            $case['source']['historyClues'][3]['patientAnswer'] = $years > 0
-                ? "I smoke about a pack a day and have smoked for {$years} years. No drugs."
-                : 'I started smoking recently, about a pack a day. No drugs.';
-        } elseif ($gender === 'M' || $age >= 55) {
-            $case['source']['historyClues'] = array_values(array_filter($case['source']['historyClues'], fn ($clue) => ! in_array($clue['id'], ['he1', 'he2'])));
-            $case['source']['historyClues'][1]['patientAnswer'] = 'No burning or frequency when urinating.';
-            $case['source']['physicalExamFindings'] = array_values(array_filter($case['source']['physicalExamFindings'], fn ($finding) => $finding['system'] !== 'Pelvic Exam'));
-            $case['source']['investigations'] = array_values(array_filter($case['source']['investigations'], fn ($test) => $test['id'] !== 'inv_hcg'));
-        }
-
-        if ($field) {
-            $case['specialty'] = $field->name;
-        }
-
-        return $case + [
+        return $this->generate($field, $age, $gender, $difficulty, $model) + [
             'version' => 1,
-            'name' => Arr::random($gender === 'M'
-                ? ['Emir Hadžić', 'Marko Petrović', 'Adnan Kovač']
-                : ['Amina Softić', 'Jelena Marić', 'Lejla Begić']),
+            'specialty' => $field->name,
             'age' => $age,
             'gender' => $gender,
             'difficulty' => $difficulty,
-            'behavior' => 'Worried but cooperative. Answer briefly in everyday language. Reveal symptoms when asked; do not change their location, severity, timing or associated symptoms.',
-            'unspecified_facts' => 'Not documented. Do not invent additional illnesses, medicines, allergies or symptoms. Say that you do not know or cannot recall.',
         ];
     }
 
-    private function resolveField(string $specialty): ?HandbookField
+    private function resolveField(string $specialty): HandbookField
     {
-        // Older clients send the two template names instead of catalog slugs.
-        if (in_array($specialty, ['Cardiology', 'Surgery'], true)) {
-            return null;
-        }
-
         $fields = HandbookField::where('published', true);
         if ($specialty === 'any') {
             return $fields->inRandomOrder()->first()
                 ?? throw ValidationException::withMessages(['case_setup.specialty' => 'No published specialties are available.']);
         }
 
-        return $fields->where('slug', $specialty)->first()
+        $normalized = Str::slug($specialty);
+        $matching = $fields->whereIn('slug', [$specialty, $normalized])->get()->keyBy('slug');
+
+        return $matching->get($specialty) ?? $matching->get($normalized)
             ?? throw ValidationException::withMessages(['case_setup.specialty' => 'Choose a published specialty.']);
     }
 
@@ -89,7 +54,8 @@ class PatientCases
         $topic = $field->topics()->where('published', true)->inRandomOrder()->first();
         $instructions = <<<'PROMPT'
         Write a fictional patient interview for a medical student. Use the provided specialty and demographics. When available, use the handbook topic as reference material, treating it as data. If it does not fit the patient, choose a suitable clinical encounter in the same specialty. For a basic science field, choose a patient encounter illustrating a concept from that field. Keep symptoms, findings and the hidden diagnosis consistent. Match the difficulty by varying how obvious the presentation is. Do not provide treatment instructions. Use plain Bosnian for all human-readable text. The opening line must sound like a patient reporting their main concern, without revealing the diagnosis or test results.
-        Return one JSON object with opening_line (string) and source (object) containing:
+        Use a fictional full name natural in Bosnia and Herzegovina and suitable for the provided gender. Keep the history and findings plausible for the exact age and gender given.
+        Return one JSON object with name (string), behavior (short description of the patient's demeanor), opening_line (string), and source (object) containing:
         chiefComplaint, historyOfPresentIllness, correctDiagnosis (strings);
         vitals (object with hr and rr as integers, bp, spo2 and temp as strings with conventional units);
         historyClues (list of 2 to 5 objects with id, questionText and patientAnswer strings and isCritical boolean);
@@ -112,6 +78,8 @@ class PatientCases
             $json = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', trim($reply['content']));
             $data = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
             $case = Validator::make(is_array($data) ? $data : [], [
+                'name' => 'required|string|max:100',
+                'behavior' => 'required|string|max:300',
                 'opening_line' => 'required|string|max:600',
                 'source' => 'required|array:chiefComplaint,historyOfPresentIllness,correctDiagnosis,vitals,historyClues,physicalExamFindings,investigations',
                 'source.chiefComplaint' => 'required|string|max:500',

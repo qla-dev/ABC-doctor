@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Conversation;
 use App\Models\HandbookField;
 use App\Models\MarkSkill;
-use App\Services\OpenRouterClient;
 use App\Services\PatientCases;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -30,7 +29,11 @@ class PatientContinuityTest extends TestCase
         ]);
         Http::fake([
             '*realtime/client_secrets' => Http::response(['value' => 'ek_test', 'expires_at' => 123456, 'session' => ['model' => 'test-realtime']]),
-            '*chat/completions' => Http::response(['choices' => [['message' => ['content' => 'Dobar dan, doktore.']]]]),
+            '*chat/completions' => fn ($request) => Http::response(['choices' => [['message' => ['content' =>
+                str_starts_with($request['messages'][0]['content'], 'Write a fictional patient interview')
+                    ? file_get_contents(__DIR__.'/../Fixtures/generated-patient-case.json')
+                    : 'Dobar dan, doktore.',
+            ]]]]),
         ]);
     }
 
@@ -43,40 +46,26 @@ class PatientContinuityTest extends TestCase
         ])->assertCreated()->json('data');
     }
 
-    public function test_published_field_without_a_template_starts_a_saved_case(): void
+    public function test_published_field_starts_a_generated_case(): void
     {
-        $field = HandbookField::create(['slug' => 'test-specialty', 'name' => 'Test specialty', 'published' => true]);
-        $generated = [
-            'opening_line' => 'Već nekoliko dana se brzo umaram.',
-            'source' => [
-                'chiefComplaint' => 'Umor',
-                'historyOfPresentIllness' => 'Umor je počeo prije nekoliko dana.',
-                'correctDiagnosis' => 'Test diagnosis',
-                'vitals' => ['hr' => 76, 'rr' => 16, 'bp' => '118/76', 'spo2' => '98%', 'temp' => '36.8 °C'],
-                'historyClues' => [
-                    ['id' => 'h1', 'questionText' => 'Kada je počelo?', 'patientAnswer' => 'Prije nekoliko dana.', 'isCritical' => true],
-                    ['id' => 'h2', 'questionText' => 'Kako spavaš?', 'patientAnswer' => 'San mi je isprekidan.', 'isCritical' => false],
-                ],
-                'physicalExamFindings' => [['system' => 'Opći pregled', 'findings' => 'Budna i razgovijetna.', 'isAbnormal' => false]],
-                'investigations' => [],
-            ],
-        ];
-        $this->mock(OpenRouterClient::class, function ($client) use ($generated) {
-            $client->shouldReceive('configured')->once()->andReturn(true);
-            $client->shouldReceive('chat')->once()->withArgs(function (array $messages) {
-                $input = json_decode($messages[1]['content'], true);
-
-                return $input['specialty'] === 'Test specialty' && $input['gender'] === 'F'
-                    && $input['age'] >= 18 && $input['age'] <= 34 && $input['difficulty'] === 'easy';
-            })->andReturn(['content' => json_encode($generated, JSON_THROW_ON_ERROR)]);
-        });
+        $field = HandbookField::create(['slug' => 'test_specialty', 'name' => 'Test specialty', 'published' => true]);
+        $generated = json_decode(file_get_contents(__DIR__.'/../Fixtures/generated-patient-case.json'), true, flags: JSON_THROW_ON_ERROR);
 
         $thread = $this->start('text', ['specialty' => $field->slug, 'gender' => 'F', 'ageBand' => '18-34', 'difficulty' => 'easy']);
         $this->assertSame($field->name, $thread['patient']['specialty']);
+        $this->assertSame($generated['name'], $thread['patient']['name']);
         $this->assertSame($generated['opening_line'], $thread['patient']['symptoms']);
         $this->assertSame($generated['opening_line'], $thread['messages'][0]['body']);
         $this->assertArrayNotHasKey('correctDiagnosis', $thread['patient']['source']);
         $this->assertSame($generated['source'], Conversation::findOrFail($thread['id'])->patient_case['source']);
+        Http::assertSent(function ($request) use ($thread, $field) {
+            $input = json_decode($request['messages'][1]['content'], true, flags: JSON_THROW_ON_ERROR);
+
+            return $input['specialty'] === $field->name && $input['gender'] === 'F'
+                && $input['age'] === $thread['patient']['age'] && $input['age'] >= 18 && $input['age'] <= 34
+                && $input['difficulty'] === 'easy';
+        });
+        Http::assertSentCount(1);
 
         $field->update(['published' => false]);
         $this->postJson('/api/conversations', ['skill' => 'patient_simulator', 'case_setup' => ['specialty' => $field->slug]])
@@ -88,7 +77,7 @@ class PatientContinuityTest extends TestCase
         $thread = $this->start();
         $conversation = Conversation::findOrFail($thread['id']);
         $case = $conversation->patient_case;
-        $this->assertSame('ST-Elevation Myocardial Infarction (STEMI)', $case['source']['correctDiagnosis']);
+        $this->assertSame('Test diagnosis', $case['source']['correctDiagnosis']);
         $this->assertSame('M', $thread['patient']['gender']);
         $this->assertGreaterThanOrEqual(55, $thread['patient']['age']);
         $this->assertLessThanOrEqual(74, $thread['patient']['age']);
@@ -96,7 +85,7 @@ class PatientContinuityTest extends TestCase
         $this->assertArrayNotHasKey('correctDiagnosis', $thread['patient']['source']);
         $this->assertSame($case['source']['vitals'], $thread['patient']['source']['vitals']);
         $this->assertSame([], $thread['patient']['source']['investigations']);
-        $this->assertSame([], $thread['patient']['source']['physicalExamFindings']);
+        $this->assertSame($case['source']['physicalExamFindings'], $thread['patient']['source']['physicalExamFindings']);
         for ($i = 0; $i < 3; $i++) {
             $this->getJson('/api/conversations/'.$thread['id'])->assertOk()->assertJsonPath('data.patient', $thread['patient']);
             $this->assertSame($case, $conversation->fresh()->patient_case);
@@ -107,10 +96,10 @@ class PatientContinuityTest extends TestCase
     {
         $thread = $this->start();
         $this->assertSame([], $thread['messages']);
-        Http::assertNothingSent();
+        Http::assertSentCount(1);
         $this->postJson('/api/mark/realtime/session', ['conversation_id' => $thread['id']])
             ->assertOk()->assertJsonPath('data.history', [])->assertJsonPath('data.opens_conversation', true);
-        Http::assertSentCount(1);
+        Http::assertSentCount(2);
     }
 
     public function test_text_greeting_replies_and_voice_receive_the_same_fixed_case_and_role_reminder(): void
@@ -124,7 +113,7 @@ class PatientContinuityTest extends TestCase
         $this->assertCount(3, $voice->json('data.history'));
         $this->assertSame($thread['messages'][0]['body'], $voice->json('data.history.0.body'));
         $reminder = $conversation->skill->turn_reminder;
-        foreach (Http::recorded() as [$request]) {
+        foreach (Http::recorded()->skip(1) as [$request]) {
             $prompt = $request['session']['instructions'] ?? $request['messages'][0]['content'];
             $this->assertStringContainsString($caseJson, $prompt);
             $this->assertStringContainsString($reminder, $prompt);
@@ -188,26 +177,33 @@ class PatientContinuityTest extends TestCase
             ->assertUnprocessable();
     }
 
-    public function test_templates_are_adapted_to_the_saved_demographics(): void
+    public function test_surgery_uses_the_generator_for_the_selected_demographics(): void
     {
         foreach (['M', 'F'] as $gender) {
             foreach (['18-34', '55-74'] as $band) {
                 $case = app(PatientCases::class)->create(['specialty' => 'Surgery', 'gender' => $gender, 'ageBand' => $band]);
-                $hasMenstrualHistory = in_array('he1', array_column($case['source']['historyClues'], 'id'));
-                $this->assertSame($gender === 'F' && $band === '18-34', $hasMenstrualHistory);
-                $this->assertStringNotContainsString('Elena', $case['source']['historyOfPresentIllness']);
+                $input = json_decode(Http::recorded()->last()[0]['messages'][1]['content'], true, flags: JSON_THROW_ON_ERROR);
+                [$min, $max] = explode('-', $band);
+                $this->assertSame('Surgery', $input['specialty']);
+                $this->assertSame($gender, $input['gender']);
+                $this->assertSame($input['age'], $case['age']);
+                $this->assertGreaterThanOrEqual((int) $min, $case['age']);
+                $this->assertLessThanOrEqual((int) $max, $case['age']);
             }
         }
     }
 
     public function test_unavailable_text_model_does_not_invent_a_new_symptom(): void
     {
-        config(['services.openrouter.key' => null]);
         $thread = $this->start('text', ['specialty' => 'Surgery']);
+        config(['services.openrouter.key' => null]);
         $this->assertSame(Conversation::findOrFail($thread['id'])->patient_case['opening_line'], $thread['messages'][0]['body']);
         $this->postJson('/api/messages', ['conversation_id' => $thread['id'], 'body' => 'Gdje boli?'])
             ->assertCreated()->assertJsonPath('data.reply.body', 'Nisam razumio pitanje. Možete li ponoviti?');
-        Http::assertNothingSent();
+        $this->postJson('/api/conversations', ['skill' => 'patient_simulator', 'case_setup' => ['specialty' => 'Surgery']])
+            ->assertServiceUnavailable();
+        $this->assertSame(1, Conversation::count());
+        Http::assertSentCount(1);
     }
 
     public function test_other_skills_keep_their_context_without_receiving_a_patient_case(): void
