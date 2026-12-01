@@ -17,7 +17,7 @@ class DailyChallengeTest extends TestCase
     {
         $today = CarbonImmutable::parse('2026-12-01', 'Europe/Sarajevo');
         $day = DailyLearning::ordinal($today);
-        $xp = [$day - 8 => 10, $day - 7 => 9, $day - 3 => 10, $day - 2 => 10, $day - 1 => 10, $day => 10];
+        $xp = [$day - 8 => 20, $day - 7 => 19, $day - 3 => 20, $day - 2 => 20, $day - 1 => 20, $day => 20];
         $completed = ['2026-11-23', '2026-11-24', '2026-11-28', '2026-11-29', '2026-11-30'];
 
         $progress = DailyLearning::summarize($xp, $completed, $today);
@@ -47,14 +47,15 @@ class DailyChallengeTest extends TestCase
         $this->getJson('/api/learning/leaderboard')->assertOk()
             ->assertJsonPath('data.streak.0.self', true)->assertJsonPath('data.streak.0.rank', null)
             ->assertJsonPath('data.level.0.self', true)->assertJsonPath('data.level.0.level', 1)->assertJsonPath('data.level.0.rank', null);
-        $this->postJson('/api/learning/xp', ['days' => [$day - 1 => 10, $day => 9]])->assertOk();
+        $this->postJson('/api/learning/xp', ['days' => [$day - 1 => 20, $day => 19]])->assertOk();
         $this->getJson('/api/learning/leaderboard')->assertOk()
             ->assertJsonPath('data.streak.0.self', true)->assertJsonPath('data.streak.0.rank', null)
             ->assertJsonPath('data.level.0.self', true)->assertJsonPath('data.level.0.rank', 1);
         $todayResponse = $this->getJson('/api/daily-challenge')->assertOk()
             ->assertJsonPath('data.progress.streak', 0)
             ->assertJsonPath('data.quiz_score', ['answered' => 0, 'correct' => 0])
-            ->assertJsonPath('data.progress.xp_by_day.'.($day - 1), 10)
+            ->assertJsonPath('data.progress.xp_goal', 20)
+            ->assertJsonPath('data.progress.xp_by_day.'.($day - 1), 20)
             ->assertJsonMissingPath('data.challenge.questions.0.correct');
         $submission = ['revision' => $todayResponse->json('data.challenge.revision'), 'answers' => [0]];
         $path = '/api/daily-challenge/'.$challenge->id;
@@ -63,8 +64,8 @@ class DailyChallengeTest extends TestCase
         $this->getJson('/api/daily-challenge')->assertJsonPath('data.completed_today', true)
             ->assertJsonPath('data.quiz_score', ['answered' => 1, 'correct' => 0])
             ->assertJsonPath('data.progress.streak', 0);
-        $this->postJson('/api/learning/xp', ['days' => [$day => 10]])->assertOk();
-        $this->postJson('/api/learning/xp', ['days' => [$day => 9]])->assertOk();
+        $this->postJson('/api/learning/xp', ['days' => [$day => 20]])->assertOk();
+        $this->postJson('/api/learning/xp', ['days' => [$day => 19]])->assertOk();
         $this->getJson('/api/daily-challenge')->assertJsonPath('data.progress.streak', 1)
             ->assertJsonPath('data.progress.best_streak', 1)->assertJsonPath('data.progress.streak_days', [$day]);
         $this->getJson('/api/learning/leaderboard')->assertJsonPath('data.streak.0.self', true)->assertJsonPath('data.streak.0.best_streak', 1);

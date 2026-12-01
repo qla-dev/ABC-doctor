@@ -6,7 +6,7 @@ use Carbon\CarbonImmutable;
 
 class DailyLearning
 {
-    public const XP_GOAL = 10;
+    public const XP_GOAL = 20;
 
     public static function today(): CarbonImmutable
     {
