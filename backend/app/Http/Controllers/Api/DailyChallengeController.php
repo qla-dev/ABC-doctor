@@ -21,6 +21,16 @@ class DailyChallengeController extends Controller
         $today = DailyLearning::today();
         $attempts = DailyChallengeAttempt::where('user_id', $userId)->orderByDesc('day')->get();
         $xp = LearningXp::find($userId)?->days ?? [];
+        $quizScore = ['answered' => 0, 'correct' => 0];
+        foreach ($attempts as $attempt) {
+            foreach ($attempt->review['questions'] ?? [] as $question) {
+                if (!isset($question['answer'], $question['correct'])) {
+                    continue;
+                }
+                $quizScore['answered']++;
+                $quizScore['correct'] += (int) ($question['answer'] === $question['correct']);
+            }
+        }
         $challenge = DailyChallenge::where('day', $today->toDateString())->where('published', true)
             ->whereHas('topic', fn ($topic) => $topic->where('published', true)
                 ->whereHas('field', fn ($field) => $field->where('published', true)))
@@ -41,6 +51,7 @@ class DailyChallengeController extends Controller
                 'id' => $attempt->daily_challenge_id, 'day' => $attempt->day, 'title' => $attempt->review['title'],
             ])->values(),
             'completed_today' => $attempts->contains('day', $today->toDateString()),
+            'quiz_score' => $quizScore,
             'progress' => DailyLearning::summarize($xp, $attempts->pluck('day'), $today) + ['xp_by_day' => (object) $xp],
         ]);
     }
