@@ -72,6 +72,12 @@ class MarkResponder
             return null;
         }
 
+        if ($conversation->patient_case['generated'] ?? false) {
+            return $this->persist($conversation, $conversation->patient_case['opening_line'], $conversation->modality, [
+                'opening' => true,
+            ]);
+        }
+
         if (! $this->client->configured()) {
             return $this->persist($conversation, $conversation->patient_case['opening_line'] ?? 'Dobar dan, doktore.', $conversation->modality, [
                 'stub' => true,

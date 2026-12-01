@@ -50,7 +50,7 @@ class ConversationController extends Controller
             'title' => ['nullable', 'string', 'max:120'],
             'case_setup' => ['nullable', 'array:difficulty,specialty,gender,ageBand'],
             'case_setup.difficulty' => ['sometimes', 'required', 'in:easy,medium,hard'],
-            'case_setup.specialty' => ['sometimes', 'required', 'in:any,Cardiology,Surgery'],
+            'case_setup.specialty' => ['sometimes', 'required', 'string', 'max:100'],
             'case_setup.gender' => ['sometimes', 'required', 'in:M,F,any'],
             'case_setup.ageBand' => ['sometimes', 'required', 'in:18-34,35-54,55-74,75+'],
         ]);
@@ -70,7 +70,7 @@ class ConversationController extends Controller
         }
 
         $patient = $skill->key === 'patient_simulator'
-            ? $cases->create($data['case_setup'] ?? ['gender' => $data['sex'] ?? 'any'])
+            ? $cases->create($data['case_setup'] ?? ['gender' => $data['sex'] ?? 'any'], $skill->model)
             : null;
 
         $conversation = Conversation::create([

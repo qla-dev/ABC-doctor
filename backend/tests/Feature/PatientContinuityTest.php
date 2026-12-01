@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Conversation;
+use App\Models\HandbookField;
 use App\Models\MarkSkill;
+use App\Services\OpenRouterClient;
 use App\Services\PatientCases;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -39,6 +41,46 @@ class PatientContinuityTest extends TestCase
             'modality' => $modality,
             'case_setup' => $setup + ['specialty' => 'Cardiology', 'ageBand' => '55-74', 'gender' => 'M', 'difficulty' => 'hard'],
         ])->assertCreated()->json('data');
+    }
+
+    public function test_published_field_without_a_template_starts_a_saved_case(): void
+    {
+        $field = HandbookField::create(['slug' => 'test-specialty', 'name' => 'Test specialty', 'published' => true]);
+        $generated = [
+            'opening_line' => 'Već nekoliko dana se brzo umaram.',
+            'source' => [
+                'chiefComplaint' => 'Umor',
+                'historyOfPresentIllness' => 'Umor je počeo prije nekoliko dana.',
+                'correctDiagnosis' => 'Test diagnosis',
+                'vitals' => ['hr' => 76, 'rr' => 16, 'bp' => '118/76', 'spo2' => '98%', 'temp' => '36.8 °C'],
+                'historyClues' => [
+                    ['id' => 'h1', 'questionText' => 'Kada je počelo?', 'patientAnswer' => 'Prije nekoliko dana.', 'isCritical' => true],
+                    ['id' => 'h2', 'questionText' => 'Kako spavaš?', 'patientAnswer' => 'San mi je isprekidan.', 'isCritical' => false],
+                ],
+                'physicalExamFindings' => [['system' => 'Opći pregled', 'findings' => 'Budna i razgovijetna.', 'isAbnormal' => false]],
+                'investigations' => [],
+            ],
+        ];
+        $this->mock(OpenRouterClient::class, function ($client) use ($generated) {
+            $client->shouldReceive('configured')->once()->andReturn(true);
+            $client->shouldReceive('chat')->once()->withArgs(function (array $messages) {
+                $input = json_decode($messages[1]['content'], true);
+
+                return $input['specialty'] === 'Test specialty' && $input['gender'] === 'F'
+                    && $input['age'] >= 18 && $input['age'] <= 34 && $input['difficulty'] === 'easy';
+            })->andReturn(['content' => json_encode($generated, JSON_THROW_ON_ERROR)]);
+        });
+
+        $thread = $this->start('text', ['specialty' => $field->slug, 'gender' => 'F', 'ageBand' => '18-34', 'difficulty' => 'easy']);
+        $this->assertSame($field->name, $thread['patient']['specialty']);
+        $this->assertSame($generated['opening_line'], $thread['patient']['symptoms']);
+        $this->assertSame($generated['opening_line'], $thread['messages'][0]['body']);
+        $this->assertArrayNotHasKey('correctDiagnosis', $thread['patient']['source']);
+        $this->assertSame($generated['source'], Conversation::findOrFail($thread['id'])->patient_case['source']);
+
+        $field->update(['published' => false]);
+        $this->postJson('/api/conversations', ['skill' => 'patient_simulator', 'case_setup' => ['specialty' => $field->slug]])
+            ->assertUnprocessable()->assertJsonValidationErrors('case_setup.specialty');
     }
 
     public function test_case_is_saved_once_and_reloaded_without_exposing_the_diagnosis(): void

@@ -9,10 +9,10 @@
 
 ## Patient simulation
 
-New `patient_simulator` conversations accept `case_setup` with `specialty` (`Cardiology`, `Surgery`,
-or `any`), `gender` (`M`, `F`, or `any`), `ageBand` and `difficulty`. `PatientCases` selects from the
-existing clinical templates in `resources/patient-cases.json`, adapts demographics, and stores an
-immutable snapshot in `conversations.patient_case`. Template edits affect only new conversations.
+New `patient_simulator` conversations accept `case_setup` with `specialty` (a published handbook
+field slug or `any`), `gender` (`M`, `F`, or `any`), `ageBand` and `difficulty`. `PatientCases` uses the
+existing cardiology and surgery templates and generates fictional cases for other fields with OpenRouter.
+The case is saved as an immutable snapshot in `conversations.patient_case`.
 The API exposes display data as `patient`; the diagnosis and private history stay in the model prompt.
 
 `MarkInstructions` supplies the same saved facts and patient-role rules to text and Realtime.
