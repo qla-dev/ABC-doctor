@@ -3,17 +3,9 @@
   "behavior": "Smirena, odgovara kratko.",
   "opening_line": "Već nekoliko dana se brzo umaram.",
   "source": {
-    "chiefComplaint": "Umor",
-    "historyOfPresentIllness": "Umor je počeo prije nekoliko dana.",
     "correctDiagnosis": "Test diagnosis",
     "vitals": { "hr": 76, "rr": 16, "bp": "118/76", "spo2": "98%", "temp": "36.8 °C" },
-    "historyClues": [
-      { "id": "h1", "questionText": "Kada je počelo?", "patientAnswer": "Prije nekoliko dana.", "isCritical": true },
-      { "id": "h2", "questionText": "Kako spavaš?", "patientAnswer": "San mi je isprekidan.", "isCritical": false }
-    ],
-    "physicalExamFindings": [
-      { "system": "Opći pregled", "findings": "Budna i razgovijetna.", "isAbnormal": false }
-    ],
-    "investigations": []
+    "historyFacts": ["Umor je izraženiji navečer.", "San je isprekidan.", "Nema redovnih lijekova."],
+    "examFinding": "Budna i razgovijetna."
   }
 }

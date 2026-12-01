@@ -57,6 +57,8 @@ class PatientContinuityTest extends TestCase
         $this->assertSame($generated['opening_line'], $thread['patient']['symptoms']);
         $this->assertSame($generated['opening_line'], $thread['messages'][0]['body']);
         $this->assertArrayNotHasKey('correctDiagnosis', $thread['patient']['source']);
+        $this->assertArrayNotHasKey('historyFacts', $thread['patient']['source']);
+        $this->assertArrayNotHasKey('examFinding', $thread['patient']['source']);
         $this->assertSame($generated['source'], Conversation::findOrFail($thread['id'])->patient_case['source']);
         Http::assertSent(function ($request) use ($thread, $field) {
             $input = json_decode($request['messages'][1]['content'], true, flags: JSON_THROW_ON_ERROR);
@@ -85,7 +87,7 @@ class PatientContinuityTest extends TestCase
         $this->assertArrayNotHasKey('correctDiagnosis', $thread['patient']['source']);
         $this->assertSame($case['source']['vitals'], $thread['patient']['source']['vitals']);
         $this->assertSame([], $thread['patient']['source']['investigations']);
-        $this->assertSame($case['source']['physicalExamFindings'], $thread['patient']['source']['physicalExamFindings']);
+        $this->assertSame([], $thread['patient']['source']['physicalExamFindings']);
         for ($i = 0; $i < 3; $i++) {
             $this->getJson('/api/conversations/'.$thread['id'])->assertOk()->assertJsonPath('data.patient', $thread['patient']);
             $this->assertSame($case, $conversation->fresh()->patient_case);

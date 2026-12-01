@@ -33,7 +33,9 @@ class Conversation extends Model
 
         return Arr::only($case, ['name', 'age', 'gender', 'specialty', 'difficulty']) + [
             'symptoms' => $case['opening_line'] ?? $case['source']['chiefComplaint'] ?? null,
-            'source' => Arr::only($case['source'] ?? [], ['vitals', 'physicalExamFindings', 'investigations']),
+            'source' => Arr::only($case['source'] ?? [], ['vitals', 'physicalExamFindings', 'investigations']) + [
+                'physicalExamFindings' => [], 'investigations' => [],
+            ],
         ];
     }
 
