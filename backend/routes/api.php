@@ -32,6 +32,11 @@ Route::post('auth/sign-in-methods/{provider}', [\App\Http\Controllers\Api\AuthCo
 Route::delete('auth/sign-in-methods/{provider}', [\App\Http\Controllers\Api\AuthController::class,'unlinkMethod']);
 Route::get('mark/skills', [MarkSkillController::class, 'index']);
 Route::get('handbook', [\App\Http\Controllers\Api\HandbookController::class, 'index']);
+Route::get('daily-challenge', [\App\Http\Controllers\Api\DailyChallengeController::class, 'today']);
+Route::post('daily-challenge/{challenge}/submit', [\App\Http\Controllers\Api\DailyChallengeController::class, 'submit'])->middleware('throttle:20,1');
+Route::get('daily-challenge/{challenge}/review', [\App\Http\Controllers\Api\DailyChallengeController::class, 'review']);
+Route::post('learning/xp', [\App\Http\Controllers\Api\DailyChallengeController::class, 'syncXp'])->middleware('throttle:45,1');
+Route::get('learning/leaderboard', [\App\Http\Controllers\Api\DailyChallengeController::class, 'leaderboard']);
 
 Route::get('conversations', [ConversationController::class, 'index']);
 Route::post('conversations', [ConversationController::class, 'store']);

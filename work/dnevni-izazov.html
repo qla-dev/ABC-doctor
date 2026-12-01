@@ -1,0 +1,237 @@
+<div class="viz-dotted-background" id="abc-daily-challenge" lang="bs">
+  <section class="abc-phone" aria-label="ABC Doctor, Testovi">
+    <header class="abc-chrome" data-header></header>
+    <main class="abc-content" data-content></main>
+    <footer class="abc-tabbar" data-tabbar aria-label="Glavne kartice"></footer>
+  </section>
+</div>
+
+<style>
+  #abc-daily-challenge {
+    color-scheme: light dark;
+    --abc-bg: light-dark(#f3f5fa, #11141b);
+    --abc-surface: light-dark(#fff, #1b202b);
+    --abc-text: light-dark(#172238, #eef2fa);
+    --abc-muted: light-dark(#55647c, #a6b3ca);
+    --abc-line: light-dark(#dee5ef, #353e50);
+    --abc-brand: light-dark(#2353be, #97b6ff);
+    --abc-button: light-dark(#2353be, #a7c1ff);
+    --abc-button-text: light-dark(#fff, #102752);
+    --abc-tint: light-dark(#e5edff, #273658);
+    --abc-warm: light-dark(#9b4609, #ffc288);
+    --abc-wash: light-dark(#fff0de, #3d291c);
+    --abc-success: light-dark(#176647, #95e5bd);
+    --abc-success-wash: light-dark(#e5f5ec, #203a30);
+    display: grid;
+    justify-items: center;
+    padding: clamp(6px, 2.8vw, 24px);
+    font: 14px/1.45 system-ui, sans-serif;
+  }
+  #abc-daily-challenge *, #abc-daily-challenge *::before, #abc-daily-challenge *::after { box-sizing: border-box; }
+  #abc-daily-challenge .abc-phone { width: 100%; max-width: 410px; min-width: 0; display: flex; flex-direction: column; background: var(--abc-bg); color: var(--abc-text); border: 1px solid var(--abc-line); border-radius: 26px; box-shadow: 0 10px 30px color-mix(in srgb, var(--abc-text) 9%, transparent); overflow: hidden; }
+  #abc-daily-challenge .abc-chrome { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--abc-line); background: var(--abc-surface); }
+  #abc-daily-challenge .abc-chrome strong { font-size: 14px; text-align: right; }
+  #abc-daily-challenge .abc-content { display: grid; align-content: start; gap: 15px; padding: 18px 15px; min-height: 450px; }
+  #abc-daily-challenge h1, #abc-daily-challenge h2, #abc-daily-challenge h3, #abc-daily-challenge p { margin: 0; overflow-wrap: anywhere; }
+  #abc-daily-challenge h1 { font-size: 27px; line-height: 1.1; letter-spacing: -.7px; font-weight: 760; }
+  #abc-daily-challenge h2 { font-size: 17px; line-height: 1.25; }
+  #abc-daily-challenge h3 { font-size: 14px; }
+  #abc-daily-challenge .abc-heading { display: grid; gap: 6px; }
+  #abc-daily-challenge .abc-muted { color: var(--abc-muted); }
+  #abc-daily-challenge .abc-small { font-size: 12px; }
+  #abc-daily-challenge .abc-card { background: var(--abc-surface); border: 1px solid var(--abc-line); border-radius: 17px; padding: 14px; display: grid; gap: 11px; }
+  #abc-daily-challenge .abc-feature { background: color-mix(in srgb, var(--abc-tint) 40%, var(--abc-surface)); }
+  #abc-daily-challenge .abc-line { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  #abc-daily-challenge .abc-between { justify-content: space-between; }
+  #abc-daily-challenge .abc-grow { flex: 1; min-width: 0; }
+  #abc-daily-challenge .abc-icon { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--abc-tint); color: var(--abc-brand); }
+  #abc-daily-challenge .abc-icon svg, #abc-daily-challenge .abc-button svg, #abc-daily-challenge .abc-tabbar svg, #abc-daily-challenge .abc-chip svg { width: 17px; height: 17px; flex: none; }
+  #abc-daily-challenge .abc-warm { color: var(--abc-warm); background: var(--abc-wash); }
+  #abc-daily-challenge .abc-chip { display: inline-flex; width: fit-content; gap: 5px; align-items: center; padding: 5px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+  #abc-daily-challenge .abc-positive { color: var(--abc-success); background: var(--abc-success-wash); }
+  #abc-daily-challenge button { font: inherit; color: inherit; overflow-wrap: anywhere; cursor: pointer; }
+  #abc-daily-challenge button:focus-visible { outline: 2px solid var(--abc-brand); outline-offset: 2px; }
+  #abc-daily-challenge .abc-button { display: inline-flex; min-height: 44px; justify-content: center; align-items: center; gap: 6px; padding: 7px 11px; font-weight: 700; border: 1px solid var(--abc-line); border-radius: 12px; background: var(--abc-surface); }
+  #abc-daily-challenge .abc-primary { color: var(--abc-button-text); background: var(--abc-button); border-color: transparent; }
+  #abc-daily-challenge .abc-button:disabled { opacity: .48; cursor: default; }
+  #abc-daily-challenge .abc-tabbar { border-top: 1px solid var(--abc-line); background: var(--abc-surface); padding: 10px 9px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; color: var(--abc-muted); }
+  #abc-daily-challenge .abc-tabbar > span { display: grid; justify-items: center; gap: 3px; font-size: 11px; text-align: center; }
+  #abc-daily-challenge .abc-tabbar [aria-current] { color: var(--abc-brand); font-weight: 750; }
+  #abc-daily-challenge .abc-formats { display: flex; gap: 6px; flex-wrap: wrap; color: var(--abc-muted); font-size: 12px; }
+  #abc-daily-challenge .abc-formats span { padding: 4px 7px; border-radius: 8px; background: var(--abc-surface); }
+  #abc-daily-challenge .abc-options { display: grid; gap: 8px; }
+  #abc-daily-challenge .abc-option { width: 100%; min-height: 46px; text-align: left; border: 1px solid var(--abc-line); border-radius: 11px; background: var(--abc-surface); padding: 8px 10px; }
+  #abc-daily-challenge .abc-option[aria-pressed="true"] { border-color: var(--abc-brand); background: var(--abc-tint); }
+  #abc-daily-challenge .abc-progress { width: 100%; height: 9px; accent-color: var(--abc-button); }
+  #abc-daily-challenge .abc-rank-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+  #abc-daily-challenge .abc-rank { padding: 9px 8px; border-bottom: 1px solid var(--abc-line); font-variant-numeric: tabular-nums; }
+  #abc-daily-challenge .abc-rank:last-child { border-bottom: none; }
+  #abc-daily-challenge .abc-rank.abc-you { background: var(--abc-tint); border-radius: 11px; }
+  #abc-daily-challenge .abc-place { color: var(--abc-muted); min-width: 14px; text-align: center; }
+  #abc-daily-challenge .abc-rank strong { white-space: nowrap; }
+  #abc-daily-challenge .abc-segments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  #abc-daily-challenge .abc-segments [aria-selected="true"] { color: var(--abc-brand); background: var(--abc-tint); border-color: var(--abc-brand); }
+  #abc-daily-challenge .abc-review-answer { color: var(--abc-success); font-weight: 700; }
+  #abc-daily-challenge .abc-review-answer svg { width: 16px; height: 16px; flex: none; }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('abc-daily-challenge');
+  if (!root) return;
+  const header = root.querySelector('[data-header]');
+  const content = root.querySelector('[data-content]');
+  const tabbar = root.querySelector('[data-tabbar]');
+  const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const renderIcons = () => globalThis.lucide?.createIcons({ attrs: { width: 17, height: 17 } });
+  const questions = [
+    { title: 'Koja srčana šupljina prima krv iz tijela?', options: ['Lijeva pretkomora', 'Desna pretkomora', 'Lijeva komora'], correct: 1 },
+    { title: 'Kuda krv ide iz desne komore?', options: ['U pluća', 'Direktno u aortu', 'U lijevu pretkomoru'], correct: 0 },
+    { title: 'U koji krvni sud lijeva komora istiskuje krv?', options: ['U plućnu arteriju', 'U gornju šuplju venu', 'U aortu'], correct: 2 },
+  ];
+  const ranks = [
+    { name: 'EKG Ninja', avatar: '🥷', streak: 14, level: 8 },
+    { name: 'Dežurna Sova', avatar: '🦉', streak: 11, level: 6 },
+    { name: 'Kralj Kartica', avatar: '👑', streak: 8, level: 10 },
+    { name: 'Ti', avatar: '🩺', streak: 6, level: 5, self: true },
+  ];
+  const views = ['tests', 'lecture', 'quiz', 'complete', 'review', 'leaderboard'];
+  let state = { view: 'tests', ranking: 'streak', answers: [] };
+  let selection = null;
+  const isComplete = () => state.answers.length === questions.length;
+  const button = (action, label, primary = false, glyph = '') => `<button class="abc-button${primary ? ' abc-primary' : ''}" type="button" data-action="${action}">${glyph ? icon(glyph) : ''}${label}</button>`;
+  const displayTitle = (title, description = '') => `<div class="abc-heading"><h1 data-screen-title>${title}</h1>${description ? `<p class="abc-muted">${description}</p>` : ''}</div>`;
+  const streakChip = () => `<span class="abc-chip abc-warm">${icon('flame')}${isComplete() ? 7 : 6} dana zaredom</span>`;
+
+  function restore(saved) {
+    if (!saved || !views.includes(saved.view) || !Array.isArray(saved.answers)) return;
+    const answers = saved.answers.slice(0, questions.length);
+    if (!answers.every((value, index) => Number.isInteger(value) && value >= 0 && value < questions[index].options.length)) return;
+    state = { view: saved.view, ranking: saved.ranking === 'level' ? 'level' : 'streak', answers };
+    if (state.view === 'quiz' && isComplete()) state.view = 'review';
+    if ((state.view === 'review' || state.view === 'complete') && !isComplete()) state.view = 'tests';
+    selection = null;
+  }
+
+  function save() {
+    window.openai?.setWidgetState?.({ privateContent: state })?.catch(() => {});
+  }
+
+  function tests() {
+    return `${displayTitle('Testovi', 'Spreman za provjeru znanja?')}
+      <section class="abc-card abc-feature" aria-label="Dnevni izazov">
+        <div class="abc-line abc-between"><span class="abc-chip abc-warm">${icon('calendar-days')}Dnevni izazov</span>${streakChip()}</div>
+        <div class="abc-heading"><h2>Građa srca i krvotok</h2><p class="abc-muted abc-small">Predavanje iz Priručnika i kviz od 3 pitanja</p></div>
+        ${button(isComplete() ? 'review' : 'lecture', isComplete() ? 'Pregledaj pitanja' : 'Otvori predavanje', true, isComplete() ? 'check' : 'book-open')}
+      </section>
+      <section class="abc-card" aria-label="Kartice">
+        <div class="abc-line"><span class="abc-icon">${icon('layers')}</span><div class="abc-heading"><h2>Kartice</h2><p class="abc-muted abc-small">Okreni karticu za odgovor</p></div></div>
+        <div class="abc-formats"><span>Višestruki izbor</span><span>Tačno / netačno</span><span>Otvoreno pitanje</span></div>
+      </section>`;
+  }
+
+  function lecture() {
+    return `${displayTitle('Građa srca i krvotok', 'Kardiologija · 3 min čitanja')}
+      <section class="abc-card"><h2>Pregled</h2><p>Srce ima četiri šupljine. Pretkomore primaju krv, a komore je potiskuju u krvotok.</p></section>
+      <section class="abc-card"><h2>Mali i veliki krvotok</h2><p>Desna pretkomora prima krv iz tijela. Desna komora je šalje u pluća.</p><p>Krv iz pluća dolazi u lijevu pretkomoru. Lijeva komora je kroz aortu potiskuje u tijelo.</p></section>
+      ${button(isComplete() ? 'review' : 'quiz', isComplete() ? 'Pregledaj pitanja' : state.answers.length ? 'Nastavi kviz' : 'Započni kviz', true, 'arrow-right')}`;
+  }
+
+  function quiz() {
+    const index = state.answers.length;
+    const question = questions[index];
+    return `<div class="abc-line abc-between"><span class="abc-muted">Pitanje ${index + 1} od ${questions.length}</span>${streakChip()}</div>
+      <progress class="abc-progress" max="${questions.length}" value="${index + 1}" aria-label="Redni broj pitanja"></progress>
+      ${displayTitle(question.title)}
+      <div class="abc-options" role="group" aria-label="Ponuđeni odgovori">
+        ${question.options.map((option, optionIndex) => `<button class="abc-option" type="button" data-select="${optionIndex}" aria-pressed="false">${option}</button>`).join('')}
+      </div>
+      <button class="abc-button abc-primary" type="button" data-action="commit" disabled>${index + 1 === questions.length ? 'Završi izazov' : 'Sljedeće pitanje'} ${icon('arrow-right')}</button>`;
+  }
+
+  function complete() {
+    return `<section class="abc-card abc-feature">${streakChip()}${displayTitle('Izazov završen', 'Sedmi dan u nizu. Završetak današnjeg kviza produžio je tvoj niz.')}
+      <p class="abc-muted">Odgovori su zaključani. Pitanja i rješenja možeš ponovo pregledati.</p>
+      ${button('review', 'Pregledaj pitanja', true, 'list-checks')}</section>${button('tests', 'Nazad na Testove', false, 'arrow-left')}`;
+  }
+
+  function review() {
+    return `${displayTitle('Pregled kviza', 'Građa srca i krvotok · Predani odgovori')}
+      ${questions.map((question, index) => `<section class="abc-card"><h2>${question.title}</h2><p class="abc-muted">Tvoj odgovor · ${question.options[state.answers[index]]}</p><p class="abc-line abc-review-answer">${icon('check')}Tačno · ${question.options[question.correct]}</p></section>`).join('')}
+      ${button('tests', 'Nazad na Testove', true, 'arrow-left')}`;
+  }
+
+  function rankPanel(metric) {
+    const sorted = ranks.map(row => row.self && isComplete() ? { ...row, streak: 7 } : row).sort((a, b) => b[metric] - a[metric]);
+    return `<div role="tabpanel" id="abc-rank-panel" aria-labelledby="abc-rank-${metric}"><ol class="abc-rank-list">${sorted.map((row, index) => `<li class="abc-rank abc-line${row.self ? ' abc-you' : ''}"><span class="abc-place">${index + 1}</span><span class="abc-icon${index === 0 ? ' abc-warm' : ''}" aria-hidden="true">${row.avatar}</span><span class="abc-grow">${row.name}</span><strong>${metric === 'streak' ? `${row.streak} dana` : `Nivo ${row.level}`}</strong></li>`).join('')}</ol></div>`;
+  }
+
+  function leaderboard() {
+    return `${displayTitle('Rang-lista')}
+      <div class="abc-segments" role="tablist" aria-label="Poredak">
+        <button class="abc-button" role="tab" aria-selected="${state.ranking === 'streak'}" aria-controls="abc-rank-panel" id="abc-rank-streak" type="button" data-ranking="streak">${icon('flame')}Najduži niz</button>
+        <button class="abc-button" role="tab" aria-selected="${state.ranking === 'level'}" aria-controls="abc-rank-panel" id="abc-rank-level" type="button" data-ranking="level">${icon('trophy')}Najviši nivo</button>
+      </div>
+      <section class="abc-card" data-ranks>${rankPanel(state.ranking)}</section>`;
+  }
+
+  const screens = { tests, lecture, quiz, complete, review, leaderboard };
+  const labels = { tests: 'ABC Doctor', lecture: 'Detalji teme', quiz: 'Dnevni izazov', complete: 'Dnevni izazov', review: 'Dnevni izazov', leaderboard: 'Testovi' };
+
+  function render(moveFocus = false) {
+    const back = state.view === 'quiz' ? 'lecture' : 'tests';
+    header.innerHTML = `${state.view === 'tests' ? button('leaderboard', 'Rang-lista', false, 'trophy') : button(back, 'Nazad', false, 'chevron-left')}<strong>${labels[state.view]}</strong>`;
+    content.innerHTML = screens[state.view]();
+    tabbar.hidden = state.view !== 'tests';
+    if (moveFocus) {
+      const heading = content.querySelector('[data-screen-title]');
+      heading?.setAttribute('tabindex', '-1');
+      heading?.focus({ preventScroll: true });
+      heading?.removeAttribute('tabindex');
+    }
+    renderIcons();
+  }
+
+  root.addEventListener('click', event => {
+    const target = event.target.closest('button');
+    if (!target) return;
+    if (target.dataset.ranking) {
+      state.ranking = target.dataset.ranking;
+      root.querySelectorAll('[data-ranking]').forEach(tab => tab.setAttribute('aria-selected', String(tab === target)));
+      root.querySelector('[data-ranks]').innerHTML = rankPanel(state.ranking);
+      save();
+      return;
+    }
+    if (target.dataset.select !== undefined && state.view === 'quiz') {
+      selection = Number(target.dataset.select);
+      root.querySelectorAll('[data-select]').forEach(option => option.setAttribute('aria-pressed', String(option === target)));
+      root.querySelector('[data-action="commit"]').disabled = false;
+      return;
+    }
+    const action = target.dataset.action;
+    if (action === 'commit' && state.view === 'quiz' && !isComplete() && selection !== null) {
+      state.answers.push(selection);
+      state.view = isComplete() ? 'complete' : 'quiz';
+    } else if (views.includes(action)) {
+      state.view = action === 'quiz' && isComplete() ? 'review' : action;
+    } else {
+      return;
+    }
+    selection = null;
+    save();
+    render(true);
+  });
+
+  tabbar.innerHTML = `<span>${icon('house')}Početna</span><span>${icon('book-open')}Priručnik</span><span aria-current="page">${icon('clipboard-list')}Testovi</span><span>${icon('sparkles')}Mark</span>`;
+  const saved = window.openai?.widgetState;
+  restore(saved?.privateContent ?? saved);
+  render();
+  window.addEventListener('openai:set_globals', event => {
+    const updated = event.detail?.globals?.widgetState;
+    if (updated) {
+      restore(updated.privateContent ?? updated);
+      render();
+    }
+  });
+})();
+</script>
