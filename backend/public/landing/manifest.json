@@ -32,21 +32,26 @@
     "src": "node_modules/@fontsource-variable/newsreader/files/newsreader-vietnamese-wght-italic.woff2"
   },
   "src/main.jsx": {
-    "file": "assets/main-BlwOs2Ua.js",
+    "file": "assets/main-xdBoTXqT.js",
     "name": "main",
     "src": "src/main.jsx",
     "isEntry": true,
     "css": [
-      "assets/main-DzgKev9P.css"
+      "assets/main-BqTBvW9u.css"
     ],
     "assets": [
-      "assets/icon-Ct2q4ahS.png",
-      "assets/study-desk-blue-D0_VUL3C.webp",
-      "assets/home-Cfq0oMxU.webp",
-      "assets/handbook-eDyX0uGA.webp",
-      "assets/tests-CCprywhP.webp",
-      "assets/mark-jNclR6lJ.webp",
-      "assets/progress-D-VP6mma.webp",
+      "assets/icon-C2vAkkm2.png",
+      "assets/doctor-attending-Cs7x_PnT.webp",
+      "assets/doctor-clinician-m0iL_HLc.webp",
+      "assets/editorial-handbook-BPTZMRGo.webp",
+      "assets/editorial-simulator-Dte1CYsr.webp",
+      "assets/editorial-cards-D_rrjg_W.webp",
+      "assets/home-CPDqkrpl.webp",
+      "assets/handbook-fON4PUOH.webp",
+      "assets/tests-CBTL55qb.webp",
+      "assets/mark-DkHhTHcF.webp",
+      "assets/progress-HIlhQm6F.webp",
+      "assets/simulator-DiBWCX39.webp",
       "assets/manrope-cyrillic-wght-normal-Dvxsihut.woff2",
       "assets/manrope-greek-wght-normal-DL7QRZyv.woff2",
       "assets/manrope-vietnamese-wght-normal-usUDDRr7.woff2",
@@ -57,32 +62,52 @@
       "assets/newsreader-latin-wght-italic-Bxi8ein9.woff2"
     ]
   },
+  "src/media/doctor-attending.webp": {
+    "file": "assets/doctor-attending-Cs7x_PnT.webp",
+    "src": "src/media/doctor-attending.webp"
+  },
+  "src/media/doctor-clinician.webp": {
+    "file": "assets/doctor-clinician-m0iL_HLc.webp",
+    "src": "src/media/doctor-clinician.webp"
+  },
+  "src/media/editorial-cards.webp": {
+    "file": "assets/editorial-cards-D_rrjg_W.webp",
+    "src": "src/media/editorial-cards.webp"
+  },
+  "src/media/editorial-handbook.webp": {
+    "file": "assets/editorial-handbook-BPTZMRGo.webp",
+    "src": "src/media/editorial-handbook.webp"
+  },
+  "src/media/editorial-simulator.webp": {
+    "file": "assets/editorial-simulator-Dte1CYsr.webp",
+    "src": "src/media/editorial-simulator.webp"
+  },
   "src/media/handbook.webp": {
-    "file": "assets/handbook-eDyX0uGA.webp",
+    "file": "assets/handbook-fON4PUOH.webp",
     "src": "src/media/handbook.webp"
   },
   "src/media/home.webp": {
-    "file": "assets/home-Cfq0oMxU.webp",
+    "file": "assets/home-CPDqkrpl.webp",
     "src": "src/media/home.webp"
   },
   "src/media/icon.png": {
-    "file": "assets/icon-Ct2q4ahS.png",
+    "file": "assets/icon-C2vAkkm2.png",
     "src": "src/media/icon.png"
   },
   "src/media/mark.webp": {
-    "file": "assets/mark-jNclR6lJ.webp",
+    "file": "assets/mark-DkHhTHcF.webp",
     "src": "src/media/mark.webp"
   },
   "src/media/progress.webp": {
-    "file": "assets/progress-D-VP6mma.webp",
+    "file": "assets/progress-HIlhQm6F.webp",
     "src": "src/media/progress.webp"
   },
-  "src/media/study-desk-blue.webp": {
-    "file": "assets/study-desk-blue-D0_VUL3C.webp",
-    "src": "src/media/study-desk-blue.webp"
+  "src/media/simulator.webp": {
+    "file": "assets/simulator-DiBWCX39.webp",
+    "src": "src/media/simulator.webp"
   },
   "src/media/tests.webp": {
-    "file": "assets/tests-CCprywhP.webp",
+    "file": "assets/tests-CBTL55qb.webp",
     "src": "src/media/tests.webp"
   }
 }
