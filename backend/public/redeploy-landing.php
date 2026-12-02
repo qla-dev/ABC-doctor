@@ -25,12 +25,6 @@ if (! $cli) {
         header('Allow: POST');
         $respond(405, 'Use POST to deploy the landing page.');
     }
-
-    $tokenFile = $private.'/landing-deploy-token';
-    $token = is_readable($tokenFile) ? trim((string) file_get_contents($tokenFile)) : '';
-    if (strlen($token) < 32 || ! hash_equals($token, $_SERVER['HTTP_X_LANDING_DEPLOY_TOKEN'] ?? '')) {
-        $respond(403, 'Invalid landing deploy token.');
-    }
 }
 
 set_time_limit(120);

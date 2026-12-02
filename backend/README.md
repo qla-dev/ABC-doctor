@@ -11,7 +11,7 @@
 
 Build the landing page with `npm ci` and `npm run build` in `backend/landing`. Commit the build in `backend/public/landing` with the source changes and push to `main`.
 
-Once the Laravel landing route and deploy script are installed on the host, run `php backend/public/redeploy-landing.php` from the checkout. For a web trigger, place a random token of at least 32 characters in `backend/storage/app/private/landing-deploy-token` on the server and send it in the `X-Landing-Deploy-Token` header with `POST /abc/backend/redeploy-landing.php`.
+Once the Laravel landing route and deploy script are installed on the host, run `php backend/public/redeploy-landing.php` from the checkout or send `POST /abc/backend/redeploy-landing.php`.
 
 The script reads the built files from `origin/main` and publishes them to `public/landing-release`. It skips the backend checkout, Composer, and Laravel commands. Laravel uses the checked-in build until the first landing release. Subsequent releases switch the manifest after the new files are available and keep earlier hashed assets available to open pages.
 
