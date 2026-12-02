@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Route;
-Route::get('/', fn() => redirect('/admin'));
+Route::view('/', 'landing')->name('landing');
 Route::get('/mark/skills/{path?}', fn() => redirect('/admin/mark-skills'))->where('path','.*');
 Route::get('/mark/{path?}', fn() => redirect('/admin'))->where('path','.*');
 

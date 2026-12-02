@@ -14,6 +14,11 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertRedirect('/admin');
+        $response->assertOk()->assertSee('ABC Doctor');
+    }
+
+    public function test_admin_renders_sign_in_at_the_requested_url(): void
+    {
+        $this->get('/admin')->assertOk()->assertSee('Sign in');
     }
 }

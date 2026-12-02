@@ -9,11 +9,6 @@
 
     RewriteRule ^public(?:/|$) - [L]
 
-    # Laravel derives its base path from public/index.php. Redirect the deployed URL
-    # so it includes that base path, preserving the request method and encoded path.
-    RewriteCond %{THE_REQUEST} \s/abc/backend/([^?\s]*)(?:[?\s])
-    RewriteRule ^ /abc/backend/public/%1 [R=307,L,NE]
-
-    # Keep the internal rewrite for Apache setups mounted at a different path.
+    # Serve public assets and the front controller without changing the browser URL.
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
