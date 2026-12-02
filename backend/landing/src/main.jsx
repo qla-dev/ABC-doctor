@@ -143,7 +143,13 @@ function Faq({ data }) {
   );
 }
 
-function App({ adminUrl }) {
+const legalPages = {
+  bs: { privacy: 'Privatnost', terms: 'Uslovi korištenja', support: 'Podrška', 'delete-account': 'Izbriši račun' },
+  en: { privacy: 'Privacy', terms: 'Terms of use', support: 'Support', 'delete-account': 'Delete account' },
+  de: { privacy: 'Datenschutz', terms: 'Nutzungsbedingungen', support: 'Support', 'delete-account': 'Konto löschen' },
+};
+
+function App({ adminUrl, legalBase }) {
   const [language, setLanguage] = useState(savedLanguage);
   const labels = copy[language];
 
@@ -169,10 +175,13 @@ function App({ adminUrl }) {
         <FeatureSection id="progress" labels={labels.progress} screen="progress" language={language} flipped><Notes items={labels.progress[4]} /></FeatureSection>
         <Faq data={labels.faq} />
       </main>
-      <footer className="footer"><div className="wrap footer-inner"><Brand label={labels.home} /><p>{labels.footer}</p><a className="qla-wordmark" href="https://qla.dev/">qla<span>.dev</span></a><a href={adminUrl}>{labels.admin}</a></div></footer>
+      <footer className="footer"><div className="wrap footer-inner"><Brand label={labels.home} /><p>{labels.footer}</p><nav className="footer-legal">
+        {Object.entries(legalPages[language]).map(([page, label]) => <a key={page} href={`${legalBase}/${page}?lang=${language}`}>{label}</a>)}
+      </nav><a className="qla-wordmark" href="https://qla.dev/">qla<span>.dev</span></a><a href={adminUrl}>{labels.admin}</a></div></footer>
     </MotionConfig>
   );
 }
 
 const root = document.getElementById('root');
-createRoot(root).render(<App adminUrl={root.dataset.adminUrl} />);
+const legalBase = root.dataset.legalBase ?? root.dataset.adminUrl?.replace(/\/admin$/, '') ?? '';
+createRoot(root).render(<App adminUrl={root.dataset.adminUrl} legalBase={legalBase.replace(/\/$/, '')} />);

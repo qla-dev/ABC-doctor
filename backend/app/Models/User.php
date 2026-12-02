@@ -41,6 +41,7 @@ class User extends Authenticatable implements \Filament\Models\Contracts\Filamen
     protected $hidden = [
         'password',
         'remember_token',
+        'apple_refresh_token',
     ];
 
     /**
@@ -53,6 +54,7 @@ class User extends Authenticatable implements \Filament\Models\Contracts\Filamen
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'apple_refresh_token' => 'encrypted',
             'is_admin' => 'boolean', 'disabled_workflows' => 'array',
             'messages_balance' => 'integer',
             'voice_minutes_balance' => 'integer',

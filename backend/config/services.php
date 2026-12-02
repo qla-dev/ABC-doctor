@@ -71,6 +71,8 @@ return [
             'trim',
             explode(',', (string) env('APPLE_CLIENT_IDS', ''))
         ))),
+        'sign_in_client_id' => env('APPLE_SIGN_IN_CLIENT_ID', 'abc.qla.dev'),
+        'sign_in_client_secret' => env('APPLE_SIGN_IN_CLIENT_SECRET'),
     ],
 
     'postmark' => [

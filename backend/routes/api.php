@@ -26,6 +26,7 @@ Route::post('auth/apple', [\App\Http\Controllers\Api\AuthController::class, 'app
 Route::post('web-purchases/claim', [WebPurchaseController::class, 'claim'])->middleware('throttle:10,1');
 Route::middleware(['auth:sanctum', \App\Http\Middleware\OwnConversation::class])->group(function () {
 Route::post('auth/logout', [\App\Http\Controllers\Api\AuthController::class,'logout']);
+Route::delete('auth/account', [\App\Http\Controllers\Api\AuthController::class, 'deleteAccount'])->middleware('throttle:5,1');
 Route::get('auth/me', [\App\Http\Controllers\Api\AuthController::class,'me']);
 Route::put('auth/profile', [\App\Http\Controllers\Api\AuthController::class,'updateProfile']);
 Route::post('auth/sign-in-methods/{provider}', [\App\Http\Controllers\Api\AuthController::class,'linkMethod'])->middleware('throttle:10,1');

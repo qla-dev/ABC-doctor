@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AppleAuthorization;
+use App\Services\DeleteAccount;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    public function __construct(private AppleAuthorization $appleAuthorization) {}
+
     public function login(Request $r)
     {
         $d = $r->validate(['email' => 'required|email', 'password' => 'required|string']);
@@ -32,6 +36,13 @@ class AuthController extends Controller
         $r->user()->currentAccessToken()?->delete();
 
         return ApiResponse::ok(null);
+    }
+
+    public function deleteAccount(Request $request, DeleteAccount $delete): \Illuminate\Http\JsonResponse
+    {
+        $request->validate(['confirm' => ['required', 'accepted']]);
+
+        return ApiResponse::ok(['apple_revoke_manually' => $delete->handle($request->user())]);
     }
 
     public function me(Request $r)
@@ -80,13 +91,14 @@ class AuthController extends Controller
             }
             $u->update(['google_id' => $payload['sub']]);
         } else {
-            $r->validate(['identity_token' => 'required|string']);
+            $r->validate(['identity_token' => 'required|string', 'authorization_code' => 'nullable|string|max:2048']);
             $payload = $this->verifyAppleIdentityToken($r->identity_token);
             $existingUser = User::where('apple_id', $payload['sub'])->where('id', '!=', $u->id)->first();
             if ($existingUser) {
                 return ApiResponse::fail('This Apple account is linked to another user.', [], 409);
             }
             $u->update(['apple_id' => $payload['sub']]);
+            $this->storeAppleAuthorization($u, $r->input('authorization_code'), $payload);
         }
 
         return $this->me($r);
@@ -109,6 +121,10 @@ class AuthController extends Controller
             return ApiResponse::fail('Cannot remove your only sign-in method.', [], 422);
         }
 
+        if ($provider === 'apple' && $u->apple_refresh_token) {
+            $this->appleAuthorization->revoke($u->apple_refresh_token);
+            $u->forceFill(['apple_refresh_token' => null]);
+        }
         $u->update([$providerKey => null]);
 
         return $this->me($r);
@@ -199,12 +215,22 @@ class AuthController extends Controller
     {
         $r->validate([
             'identity_token' => 'required|string',
+            'authorization_code' => 'nullable|string|max:2048',
             'full_name' => 'nullable|string',
         ]);
 
         $payload = $this->verifyAppleIdentityToken($r->identity_token);
 
-        return $this->authenticateSocial('apple_id', $payload['sub'], $payload['email'] ?? null, $r->full_name);
+        return $this->authenticateSocial('apple_id', $payload['sub'], $payload['email'] ?? null, $r->full_name,
+            fn (User $user) => $this->storeAppleAuthorization($user, $r->input('authorization_code'), $payload));
+    }
+
+    private function storeAppleAuthorization(User $user, ?string $code, array $payload): void
+    {
+        $token = $this->appleAuthorization->exchange($code, $payload['sub'], $payload['aud']);
+        if ($token !== null) {
+            $user->forceFill(['apple_refresh_token' => $token])->save();
+        }
     }
 
     private function verifyAppleIdentityToken(string $jwt): array
@@ -254,6 +280,7 @@ class AuthController extends Controller
         return [
             'sub' => $payload['sub'],
             'email' => $payload['email'] ?? null,
+            'aud' => (string) ($payload['aud'] ?? ''),
         ];
     }
 
@@ -298,12 +325,15 @@ class AuthController extends Controller
 
     // ── Shared social auth ───────────────────────────────────────────────
 
-    private function authenticateSocial(string $providerKey, string $providerId, ?string $email, ?string $name)
+    private function authenticateSocial(string $providerKey, string $providerId, ?string $email, ?string $name, ?\Closure $onAuthenticated = null)
     {
         $user = User::where($providerKey, $providerId)->first();
 
         if (! $user && $email) {
             $user = User::where('email', $email)->first();
+        }
+        if ($user?->{$providerKey} && $user->{$providerKey} !== $providerId) {
+            return ApiResponse::fail('This email is linked to another sign-in identity.', [], 409);
         }
 
         if (! $user) {
@@ -319,6 +349,8 @@ class AuthController extends Controller
                 'email_verified_at' => now(),
             ]);
 
+            $onAuthenticated?->__invoke($user);
+
             return ApiResponse::ok([
                 'user' => $user->only('id', 'name', 'email'),
                 'token' => $user->createToken('mobile', ['*'], now()->addDays(30))->plainTextToken,
@@ -333,6 +365,8 @@ class AuthController extends Controller
         if (! $user->email_verified_at) {
             $user->update(['email_verified_at' => now()]);
         }
+
+        $onAuthenticated?->__invoke($user);
 
         return ApiResponse::ok([
             'user' => $user->only('id', 'name', 'email'),

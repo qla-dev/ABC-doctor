@@ -186,7 +186,8 @@ em { font-style: normal; color: var(--blue); }
 .faq details p { padding: 0 7px 15px 0; line-height: 1.6; color: var(--muted); }
 .footer { border-top: 1px solid var(--line); }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 17px; padding-block: 22px; }
-.footer p, .footer-inner > a:last-child { color: var(--muted); font-size: .9rem; }
+.footer-legal { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.footer p, .footer-legal a, .footer-inner > a:last-child { color: var(--muted); font-size: .9rem; }
 .qla-wordmark { color: #fff; font: 700 1.8rem/1 'QLA Wordmark', sans-serif; letter-spacing: -.025em; }
 .qla-wordmark span { color: #0099f5; }
 .footer .qla-wordmark:hover { color: #fff; }

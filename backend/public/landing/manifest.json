@@ -20,12 +20,12 @@
     "src": "node_modules/@fontsource-variable/manrope/files/manrope-vietnamese-wght-normal.woff2"
   },
   "src/main.jsx": {
-    "file": "assets/main-3vStoLq0.js",
+    "file": "assets/main-COSwluhw.js",
     "name": "main",
     "src": "src/main.jsx",
     "isEntry": true,
     "css": [
-      "assets/main-Co2YgAa6.css"
+      "assets/main-BwU6Gag3.css"
     ],
     "assets": [
       "assets/icon-C2vAkkm2.png",

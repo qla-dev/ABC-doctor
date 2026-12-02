@@ -15,6 +15,27 @@ Once the Laravel landing route and deploy script are installed on the host, run 
 
 The script reads the built files from `origin/main` and publishes them to `public/landing-release`. It skips the backend checkout, Composer, and Laravel commands. Laravel uses the checked-in build until the first landing release. Subsequent releases switch the manifest after the new files are available and keep earlier hashed assets available to open pages.
 
+## App Store and Play Console
+
+Use `https://app.abc-doctors.com` with these paths once DNS and HTTPS are ready.
+
+| Path | Store use |
+| --- | --- |
+| `/privacy` | Privacy Policy URL in App Store Connect and Play Console |
+| `/terms` | Terms of use for the app and subscription screens |
+| `/support` | Support URL in App Store Connect |
+| `/delete-account` | Account deletion URL in Play Console and optional privacy choices URL in App Store Connect |
+
+Use the deployed app’s actual data practices and provider terms to complete Apple App Privacy and Google Play Data safety. ABC Doctors provides medical education and fictional clinical simulations. Google’s Health apps declaration includes Medical Reference and Education. Keep the store listings consistent with the educational use and limitations on the terms page.
+
+Support receives external deletion requests at `info@qla.dev`. Verify ownership before using `php artisan abc:delete-account <email>`, then confirm the outcome to the requester. Use the read-only database check in `AGENTS.md` before running the command. Users can delete their own accounts from the app. Store subscriptions are canceled separately through Apple or Google.
+
+Apple token revocation for newly authenticated users requires the Apple refresh-token migration and a valid `APPLE_SIGN_IN_CLIENT_SECRET` JWT for `APPLE_SIGN_IN_CLIENT_ID`. Keep it current on the host. For users without a usable token, the app provides Apple’s manual revocation instructions after completing deletion. Verify this flow on a signed iOS build with a real Apple test account.
+
+The iOS widget’s privacy manifest declares its App Group UserDefaults use. Verify the widget and SDK manifests in the signed archive before submission.
+
+Deploy the Laravel routes and migration before distributing a build that uses the new settings. The native app prefers the new hostname after it returns the ABC Doctors API health response over HTTPS. It uses the existing `qla.dev/abc/backend` endpoint during cutover. Bundle identifiers, purchase IDs and OAuth client IDs keep their existing values.
+
 ## Patient simulation
 
 New `patient_simulator` conversations accept `case_setup` with `specialty` (a published handbook

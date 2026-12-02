@@ -14,7 +14,8 @@
         @vite('src/main.jsx', $landingBuild)
     </head>
     <body>
-        <div id="root" data-admin-url="{{ route('filament.admin.pages.dashboard') }}"></div>
+        <div id="root" data-admin-url="{{ route('filament.admin.pages.dashboard') }}"
+            data-legal-base="{{ url('/') }}"></div>
         <noscript>Uključi JavaScript za prikaz stranice ABC Doctors. <a href="{{ route('filament.admin.pages.dashboard') }}">Administracija</a></noscript>
     </body>
 </html>

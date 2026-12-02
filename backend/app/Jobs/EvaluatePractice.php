@@ -20,8 +20,8 @@ class EvaluatePractice implements ShouldQueue
 
     public function handle(PracticeAi $ai): void
     {
-        $a = PracticeAttempt::findOrFail($this->attemptId);
-        if ($a->evaluation_revision !== $this->revision) {
+        $a = PracticeAttempt::with('conversation')->find($this->attemptId);
+        if (! $a?->conversation || $a->evaluation_revision !== $this->revision) {
             return;
         }
         $messages = $a->conversation->messages()->get(['id', 'role', 'body']);
