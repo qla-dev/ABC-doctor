@@ -20,12 +20,12 @@
     "src": "node_modules/@fontsource-variable/manrope/files/manrope-vietnamese-wght-normal.woff2"
   },
   "src/main.jsx": {
-    "file": "assets/main-Cza7bwz9.js",
+    "file": "assets/main-3vStoLq0.js",
     "name": "main",
     "src": "src/main.jsx",
     "isEntry": true,
     "css": [
-      "assets/main-GXBKloTs.css"
+      "assets/main-Co2YgAa6.css"
     ],
     "assets": [
       "assets/icon-C2vAkkm2.png",
@@ -34,8 +34,8 @@
       "assets/home-CPDqkrpl.webp",
       "assets/handbook-fON4PUOH.webp",
       "assets/tests-CBTL55qb.webp",
-      "assets/progress-HIlhQm6F.webp",
       "assets/simulator-DiBWCX39.webp",
+      "assets/progress-HIlhQm6F.webp",
       "assets/example-multiple-CwqaVZMb.webp",
       "assets/example-truefalse-BIXHIN0x.webp",
       "assets/example-open-CrD8eDua.webp",

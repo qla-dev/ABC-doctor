@@ -1,27 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { Check, ChevronDown, Globe, Menu, RotateCw, X } from 'lucide-react';
+import { Check, ChevronDown, Globe, Menu, X } from 'lucide-react';
 import '@fontsource-variable/manrope/wght.css';
 import icon from './media/icon.png';
 import attending from './media/doctor-attending.webp';
 import clinician from './media/doctor-clinician.webp';
-import home from './media/home.webp';
-import handbook from './media/handbook.webp';
-import tests from './media/tests.webp';
-import progress from './media/progress.webp';
-import simulator from './media/simulator.webp';
-import multiple from './media/example-multiple.webp';
-import truefalse from './media/example-truefalse.webp';
-import open from './media/example-open.webp';
-import flashcards from './media/example-flashcards.webp';
+import { AppPhone } from './AppPhone';
 import { MarkCaseLab } from './MarkCaseLab';
 import { Reveal } from './motion';
 import { copy, languages } from './copy';
 import { studySamples } from './studySamples';
+import { phoneCopy } from './phoneCopy';
 import './styles.css';
 
-const screenshots = { multiple, truefalse, open, flashcards };
 const languageKey = 'abc_doctor_language_v1';
 const sections = ['features', 'study-tools', 'markai', 'progress'];
 
@@ -35,7 +27,7 @@ function savedLanguage() {
 }
 
 function Brand({ label }) {
-  return <a className="brand" href="#top" aria-label={label}><img src={icon} alt="" width="38" height="38" />ABC Doctor</a>;
+  return <a className="brand" href="#top" aria-label={label}><img src={icon} alt="" width="38" height="38" />ABC Doctors</a>;
 }
 
 function Header({ labels, language, setLanguage, adminUrl }) {
@@ -62,21 +54,16 @@ function Header({ labels, language, setLanguage, adminUrl }) {
   );
 }
 
-function Phone({ src, alt, className = '', style, eager = false }) {
-  return <motion.div className={`phone ${className}`} style={style}><img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} /></motion.div>;
-}
-
-function Artwork({ src, alt, figure, figureAlt, className = '' }) {
+function Artwork({ screen, language, figure, figureAlt, className = '' }) {
   const target = useRef(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [28, -36]);
   const figureY = useTransform(scrollYProgress, [0, 1], [-16, 18]);
 
   return (
     <div className={`artwork ${className}`} ref={target}>
-      <Phone src={src} alt={alt} style={reduced ? undefined : { y }} />
       {figure && <motion.img className="figure" src={figure} alt={figureAlt} loading="lazy" style={reduced ? undefined : { y: figureY }} />}
+      <AppPhone initial={screen} language={language} />
     </div>
   );
 }
@@ -93,24 +80,15 @@ function SectionCopy({ id, labels, titleElement: Heading = 'h2', children }) {
   );
 }
 
-function Hero({ labels, images }) {
-  const target = useRef(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target, offset: ['start 9%', 'end start'] });
-  const frontY = useTransform(scrollYProgress, [0, 1], [0, -82]);
-  const rearY = useTransform(scrollYProgress, [0, 1], [0, 74]);
-  const doctorY = useTransform(scrollYProgress, [0, 1], [0, -29]);
+function Hero({ labels, images, language }) {
   return (
-    <section className="hero" ref={target} aria-labelledby="hero-title">
+    <section className="hero" aria-labelledby="hero-title">
       <div className="wrap hero-layout">
         <SectionCopy id="hero-title" labels={labels} titleElement="h1">
           <div className="hero-actions"><a className="primary-action" href="#study-tools">{labels[4]}</a><a className="text-link" href="#markai">{labels[5]}</a></div>
+          <p className="phone-hint">{phoneCopy[language].hint}</p>
         </SectionCopy>
-        <div className="hero-art">
-          <Phone src={tests} alt={images.tests} className="hero-rear" style={reduced ? undefined : { y: rearY }} eager />
-          <Phone src={home} alt={images.home} className="hero-front" style={reduced ? undefined : { y: frontY }} eager />
-          <motion.img className="hero-doctor" src={attending} alt={images.doctor} style={reduced ? undefined : { y: doctorY }} />
-        </div>
+        <Artwork screen="home" language={language} figure={attending} figureAlt={images.doctor} className="hero-art" />
       </div>
     </section>
   );
@@ -120,61 +98,20 @@ function Notes({ items }) {
   return <ul className="section-notes">{items.map(item => <li key={item}><Check aria-hidden="true" size={16} />{item}</li>)}</ul>;
 }
 
-function FeatureSection({ id, labels, src, alt, figure, figureAlt, flipped, children }) {
+function FeatureSection({ id, labels, screen, language, figure, figureAlt, flipped, children }) {
   return (
     <section className={`feature ${flipped ? 'feature-flipped' : ''}`} id={id} aria-labelledby={`${id}-title`}>
       <div className="wrap feature-layout">
         <SectionCopy id={`${id}-title`} labels={labels}>{children}</SectionCopy>
-        <Artwork src={src} alt={alt} figure={figure} figureAlt={figureAlt} />
+        <Artwork screen={screen} language={language} figure={figure} figureAlt={figureAlt} />
       </div>
     </section>
   );
 }
 
-function AnswerChoices({ sample, labels }) {
-  const [selected, select] = useState(null);
-  return (
-    <>
-      <div className="answer-options" role="group" aria-label={sample.question}>
-        {sample.options.map((option, index) => {
-          const state = selected === null ? '' : index === sample.correct ? 'correct' : index === selected ? 'incorrect' : '';
-          return <button key={option} className={state} type="button" aria-pressed={selected === index} onClick={() => select(index)}>
-            <span aria-hidden="true">{String.fromCharCode(65 + index)}</span>{option}{state === 'correct' && <Check size={18} aria-hidden="true" />}{state === 'incorrect' && <X size={18} aria-hidden="true" />}
-          </button>;
-        })}
-      </div>
-      <div aria-live="polite">{selected !== null && <p className="study-feedback"><strong>{selected === sample.correct ? labels.correct : labels.explanation}</strong>{sample.answer}</p>}</div>
-      {selected !== null && <button className="text-link" type="button" onClick={() => select(null)}>{labels.retry}</button>}
-    </>
-  );
-}
-
-function OpenAnswer({ sample, labels }) {
-  const [draft, setDraft] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-  return (
-    <form className="open-answer" onSubmit={event => { event.preventDefault(); setSubmitted(true); }}>
-      <label htmlFor="study-answer">{labels.yourAnswer}</label>
-      <textarea id="study-answer" rows={3} maxLength={2000} value={draft} onChange={event => { setDraft(event.target.value); setSubmitted(false); }} />
-      <button className="text-link" type="submit" disabled={!draft.trim()}>{labels.compare}</button>
-      <div aria-live="polite">{submitted && <p className="study-feedback"><strong>{labels.sampleAnswer}</strong>{sample.answer}</p>}</div>
-    </form>
-  );
-}
-
-function Flashcard({ sample, labels }) {
-  const [flipped, setFlipped] = useState(false);
-  return (
-    <div className="flip-example">
-      <p className="flip-text" aria-live="polite">{flipped ? sample.answer : sample.question}</p>
-      <button className="text-link" type="button" aria-pressed={flipped} onClick={() => setFlipped(value => !value)}><RotateCw size={17} aria-hidden="true" />{flipped ? labels.back : labels.flip}</button>
-    </div>
-  );
-}
-
 function StudyFormats({ language, labels, modes }) {
   const samples = studySamples(language);
-  const { heading, controls } = labels;
+  const { heading } = labels;
   return (
     <section className="study-formats" id="study-tools" aria-labelledby="study-title">
       <div className="wrap">
@@ -185,12 +122,10 @@ function StudyFormats({ language, labels, modes }) {
             <Reveal className="example-copy">
               <h3 id={`study-${sample.id}`}>{sample.title}</h3>
               <p className="example-intro">{sample.description}</p>
-              {sample.id !== 'flashcards' && <p className="example-question">{sample.question}</p>}
-              {sample.options && <AnswerChoices key={language} sample={sample} labels={controls} />}
-              {sample.id === 'open' && <OpenAnswer key={language} sample={sample} labels={controls} />}
-              {sample.id === 'flashcards' && <Flashcard key={language} sample={sample} labels={controls} />}
+              <p className="example-question">{sample.question}</p>
+              <p className="phone-hint">{phoneCopy[language].hint}</p>
             </Reveal>
-            <Artwork className="study-art" src={screenshots[sample.id]} alt={`${controls.screenshot}: ${sample.title}`} />
+            <Artwork className="study-art" screen={sample.id} language={language} />
           </article>
         ))}
         <Reveal className="mode-line"><h3>{modes[0]}</h3><ul>{modes.slice(1).map(mode => <li key={mode}>{mode}</li>)}</ul></Reveal>
@@ -214,7 +149,7 @@ function App({ adminUrl }) {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = `ABC Doctor · ${labels.hero[1]}`;
+    document.title = `ABC Doctors · ${labels.hero[1]}`;
     try { localStorage.setItem(languageKey, language); } catch { /* The selection still works for this visit. */ }
   }, [language, labels.hero]);
 
@@ -223,18 +158,18 @@ function App({ adminUrl }) {
       <a className="skip-link" href="#main">{labels.skip}</a>
       <Header labels={labels} language={language} setLanguage={setLanguage} adminUrl={adminUrl} />
       <main id="main">
-        <Hero labels={labels.hero} images={labels.image} />
-        <FeatureSection id="features" labels={labels.handbook} src={handbook} alt={labels.image.handbook}><Notes items={labels.handbook[4]} /></FeatureSection>
+        <Hero labels={labels.hero} images={labels.image} language={language} />
+        <FeatureSection id="features" labels={labels.handbook} screen="handbook" language={language}><Notes items={labels.handbook[4]} /></FeatureSection>
         <StudyFormats language={language} labels={labels.study} modes={labels.studyModes} />
-        <FeatureSection id="simulator" labels={labels.mark} src={simulator} alt={labels.image.simulator} figure={clinician} figureAlt={labels.image.clinician} flipped>
+        <FeatureSection id="simulator" labels={labels.mark} screen="simulator" language={language} figure={clinician} figureAlt={labels.image.clinician} flipped>
           <a className="text-link" href="#markai">{labels.mark[4]}</a>
           <ul className="inline-modes">{labels.mark[5].map(mode => <li key={mode}>{mode}</li>)}</ul>
         </FeatureSection>
         <MarkCaseLab labels={labels.cases} language={language} />
-        <FeatureSection id="progress" labels={labels.progress} src={progress} alt={labels.image.progress} flipped><Notes items={labels.progress[4]} /></FeatureSection>
+        <FeatureSection id="progress" labels={labels.progress} screen="progress" language={language} flipped><Notes items={labels.progress[4]} /></FeatureSection>
         <Faq data={labels.faq} />
       </main>
-      <footer className="footer"><div className="wrap footer-inner"><Brand label={labels.home} /><p>{labels.footer}</p><a href={adminUrl}>{labels.admin}</a></div></footer>
+      <footer className="footer"><div className="wrap footer-inner"><Brand label={labels.home} /><p>{labels.footer}</p><a className="qla-wordmark" href="https://qla.dev/">qla<span>.dev</span></a><a href={adminUrl}>{labels.admin}</a></div></footer>
     </MotionConfig>
   );
 }

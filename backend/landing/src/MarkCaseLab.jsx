@@ -18,12 +18,7 @@ function CaseConversation({ scenario, labels }) {
         <span><Activity size={15} aria-hidden="true" /> {scenario.person}</span>
         <p>{scenario.opening}</p>
       </div>
-      <div className="case-options" role="group" aria-label={`${labels[5]} ${scenario.name}`}>
-        {scenario.actions.map(([option], index) => (
-          <button type="button" key={option} aria-pressed={selected === index} onClick={() => setSelected(index)}>{option}</button>
-        ))}
-      </div>
-      <div className="case-exchange" aria-live="polite">
+      <div aria-live="polite">
         <AnimatePresence initial={false} mode="wait">
           <motion.div key={label} className="case-exchange-content" initial={reduced ? false : { opacity: 0, y: 9 }}
             animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.19 }}>
@@ -32,12 +27,17 @@ function CaseConversation({ scenario, labels }) {
               <span><Sparkles size={15} aria-hidden="true" /> MarkAI <small>{labels[6]} {scenario.person}</small></span>
               <p>{reply}</p>
             </div>
-            <div className="case-findings">
-              <h4>{label}</h4>
-              <dl>{findings.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
-            </div>
           </motion.div>
         </AnimatePresence>
+      </div>
+      <div className="case-options" role="group" aria-label={`${labels[5]} ${scenario.name}`}>
+        {scenario.actions.map(([option], index) => (
+          <button type="button" key={option} aria-pressed={selected === index} onClick={() => setSelected(index)}>{option}</button>
+        ))}
+      </div>
+      <div className="case-findings" aria-live="polite">
+        <h4><ClipboardCheck size={19} aria-hidden="true" /> {label}</h4>
+        <dl>{findings.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
       </div>
       <details className="case-debrief">
         <summary><ClipboardCheck size={17} aria-hidden="true" /> {labels[7]}</summary>
