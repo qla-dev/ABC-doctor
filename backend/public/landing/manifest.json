@@ -19,47 +19,32 @@
     "file": "assets/manrope-vietnamese-wght-normal-usUDDRr7.woff2",
     "src": "node_modules/@fontsource-variable/manrope/files/manrope-vietnamese-wght-normal.woff2"
   },
-  "node_modules/@fontsource-variable/newsreader/files/newsreader-latin-ext-wght-italic.woff2": {
-    "file": "assets/newsreader-latin-ext-wght-italic-DFS986qL.woff2",
-    "src": "node_modules/@fontsource-variable/newsreader/files/newsreader-latin-ext-wght-italic.woff2"
-  },
-  "node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2": {
-    "file": "assets/newsreader-latin-wght-italic-Bxi8ein9.woff2",
-    "src": "node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2"
-  },
-  "node_modules/@fontsource-variable/newsreader/files/newsreader-vietnamese-wght-italic.woff2": {
-    "file": "assets/newsreader-vietnamese-wght-italic-xAqemagA.woff2",
-    "src": "node_modules/@fontsource-variable/newsreader/files/newsreader-vietnamese-wght-italic.woff2"
-  },
   "src/main.jsx": {
-    "file": "assets/main-xdBoTXqT.js",
+    "file": "assets/main-Cza7bwz9.js",
     "name": "main",
     "src": "src/main.jsx",
     "isEntry": true,
     "css": [
-      "assets/main-BqTBvW9u.css"
+      "assets/main-GXBKloTs.css"
     ],
     "assets": [
       "assets/icon-C2vAkkm2.png",
       "assets/doctor-attending-Cs7x_PnT.webp",
       "assets/doctor-clinician-m0iL_HLc.webp",
-      "assets/editorial-handbook-BPTZMRGo.webp",
-      "assets/editorial-simulator-Dte1CYsr.webp",
-      "assets/editorial-cards-D_rrjg_W.webp",
       "assets/home-CPDqkrpl.webp",
       "assets/handbook-fON4PUOH.webp",
       "assets/tests-CBTL55qb.webp",
-      "assets/mark-DkHhTHcF.webp",
       "assets/progress-HIlhQm6F.webp",
       "assets/simulator-DiBWCX39.webp",
+      "assets/example-multiple-CwqaVZMb.webp",
+      "assets/example-truefalse-BIXHIN0x.webp",
+      "assets/example-open-CrD8eDua.webp",
+      "assets/example-flashcards-PXDp-JVq.webp",
       "assets/manrope-cyrillic-wght-normal-Dvxsihut.woff2",
       "assets/manrope-greek-wght-normal-DL7QRZyv.woff2",
       "assets/manrope-vietnamese-wght-normal-usUDDRr7.woff2",
       "assets/manrope-latin-ext-wght-normal-Ch3YOpNY.woff2",
-      "assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
-      "assets/newsreader-vietnamese-wght-italic-xAqemagA.woff2",
-      "assets/newsreader-latin-ext-wght-italic-DFS986qL.woff2",
-      "assets/newsreader-latin-wght-italic-Bxi8ein9.woff2"
+      "assets/manrope-latin-wght-normal-DHIcAJRg.woff2"
     ]
   },
   "src/media/doctor-attending.webp": {
@@ -70,17 +55,21 @@
     "file": "assets/doctor-clinician-m0iL_HLc.webp",
     "src": "src/media/doctor-clinician.webp"
   },
-  "src/media/editorial-cards.webp": {
-    "file": "assets/editorial-cards-D_rrjg_W.webp",
-    "src": "src/media/editorial-cards.webp"
+  "src/media/example-flashcards.webp": {
+    "file": "assets/example-flashcards-PXDp-JVq.webp",
+    "src": "src/media/example-flashcards.webp"
   },
-  "src/media/editorial-handbook.webp": {
-    "file": "assets/editorial-handbook-BPTZMRGo.webp",
-    "src": "src/media/editorial-handbook.webp"
+  "src/media/example-multiple.webp": {
+    "file": "assets/example-multiple-CwqaVZMb.webp",
+    "src": "src/media/example-multiple.webp"
   },
-  "src/media/editorial-simulator.webp": {
-    "file": "assets/editorial-simulator-Dte1CYsr.webp",
-    "src": "src/media/editorial-simulator.webp"
+  "src/media/example-open.webp": {
+    "file": "assets/example-open-CrD8eDua.webp",
+    "src": "src/media/example-open.webp"
+  },
+  "src/media/example-truefalse.webp": {
+    "file": "assets/example-truefalse-BIXHIN0x.webp",
+    "src": "src/media/example-truefalse.webp"
   },
   "src/media/handbook.webp": {
     "file": "assets/handbook-fON4PUOH.webp",
@@ -93,10 +82,6 @@
   "src/media/icon.png": {
     "file": "assets/icon-C2vAkkm2.png",
     "src": "src/media/icon.png"
-  },
-  "src/media/mark.webp": {
-    "file": "assets/mark-DkHhTHcF.webp",
-    "src": "src/media/mark.webp"
   },
   "src/media/progress.webp": {
     "file": "assets/progress-HIlhQm6F.webp",

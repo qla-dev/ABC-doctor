@@ -1,20 +1,20 @@
 @php($landingBuild = is_file(public_path('landing-release/manifest.json')) ? 'landing-release' : 'landing')
 <!doctype html>
-<html lang="en">
+<html lang="bs">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#f6f9fd">
-        <meta name="description" content="Study medicine with ABC Doctor. Explore the handbook, test your knowledge, and practice clinical reasoning with Mark.">
-        <meta property="og:title" content="ABC Doctor · Learn medicine by doing">
-        <meta property="og:description" content="A medical handbook, active recall, and simulated patients in one study app.">
+        <meta name="theme-color" content="#090e1a">
+        <meta name="description" content="Uči medicinu uz ABC Doctor. Čitaj priručnik, provjeri znanje i vježbaj razgovor sa simuliranim pacijentom.">
+        <meta property="og:title" content="ABC Doctor · Uči klinički">
+        <meta property="og:description" content="Medicinski priručnik, testovi, kartice i simulirani pacijenti.">
         <meta property="og:type" content="website">
         <link rel="icon" type="image/png" href="{{ asset($landingBuild.'/icon.png') }}">
-        <title>ABC Doctor · Learn medicine by doing</title>
+        <title>ABC Doctor · Uči klinički</title>
         @vite('src/main.jsx', $landingBuild)
     </head>
     <body>
         <div id="root" data-admin-url="{{ route('filament.admin.pages.dashboard') }}"></div>
-        <noscript>Enable JavaScript to explore ABC Doctor. <a href="{{ route('filament.admin.pages.dashboard') }}">Admin panel</a></noscript>
+        <noscript>Uključi JavaScript za prikaz stranice ABC Doctor. <a href="{{ route('filament.admin.pages.dashboard') }}">Administracija</a></noscript>
     </body>
 </html>
