@@ -23,7 +23,7 @@ return [
      */
     'openrouter' => [
         'key' => env('OPENROUTER_API_KEY'),
-        'model' => env('OPENROUTER_MODEL', 'google/gemini-2.5-flash'),
+        'model' => env('OPENROUTER_MODEL', 'google/gemini-3-flash-preview'),
         /** Tried when the primary refuses — a dead slug, a rate limit, a model pulled overnight. */
         'fallback_model' => env('OPENROUTER_FALLBACK_MODEL', 'anthropic/claude-3.5-haiku'),
         'base_url' => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
