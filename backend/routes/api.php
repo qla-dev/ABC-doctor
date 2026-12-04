@@ -33,6 +33,7 @@ Route::post('auth/sign-in-methods/{provider}', [\App\Http\Controllers\Api\AuthCo
 Route::delete('auth/sign-in-methods/{provider}', [\App\Http\Controllers\Api\AuthController::class,'unlinkMethod']);
 Route::get('mark/skills', [MarkSkillController::class, 'index']);
 Route::get('handbook', [\App\Http\Controllers\Api\HandbookController::class, 'index']);
+Route::get('triage/scenarios', [\App\Http\Controllers\Api\TriageScenarioController::class, 'index']);
 Route::get('daily-challenge', [\App\Http\Controllers\Api\DailyChallengeController::class, 'today']);
 Route::post('daily-challenge/{challenge}/submit', [\App\Http\Controllers\Api\DailyChallengeController::class, 'submit'])->middleware('throttle:20,1');
 Route::get('daily-challenge/{challenge}/review', [\App\Http\Controllers\Api\DailyChallengeController::class, 'review']);

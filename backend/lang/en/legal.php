@@ -21,6 +21,10 @@ return [
                     'Apple, Google and RevenueCat process or verify in-app purchases. We receive identifiers and purchase or subscription status to unlock features and manage balances. We do not receive your full card number from these stores.',
                     'Hosting and infrastructure providers process requests and technical information, such as IP addresses and error logs, to deliver and secure the service. The public website saves your language selection locally. We require providers processing personal data on our behalf to protect it in line with this policy and applicable law. Providers acting independently also apply their own privacy terms.',
                 ],
+                'Clinical input and the role of MarkAI' => [
+                    'ABC Doctors educational content was developed with professional input from licensed doctors at ABC in Sarajevo.',
+                    'MarkAI is a study adviser and can give incomplete or incorrect answers. Consult a qualified health professional for decisions about real patients.',
+                ],
                 'Retention and your choices' => [
                     'Account and study data are kept while needed to provide your account. Deleting your account removes the active account and associated records from ABC Doctors. Technical logs, backups and provider records follow separate retention schedules and records may be retained as required for legal, billing or security purposes.',
                     'You can ask to access, correct or delete your information at info@qla.dev. To delete your account, use Profile → Delete account in the app or follow the instructions on the Delete account page. Withdrawing AI consent stops future submissions from the app and does not erase earlier sessions.',
@@ -50,7 +54,7 @@ return [
             'intro' => 'You can permanently delete your account from the app or request deletion even if you have uninstalled it.',
             'action' => 'Email an account deletion request', 'subject' => 'ABC Doctors account deletion request',
             'sections' => [
-                'In the app' => ['Open Profile, go to Data and privacy, then choose Delete account and confirm. This signs you out and removes the account and its associated study data.'],
+                'In the app' => ['Open Profile, go to Data, then choose Delete account and confirm. This signs you out and removes the account and its associated study data.'],
                 'Without the app' => ['Email info@qla.dev with the address shown on your ABC Doctors profile and say that you want your account and data deleted. If you used Hide My Email, include the relay address if you know it. Support verifies ownership before processing and confirms the outcome. Never send your password.'],
                 'What is deleted' => ['We remove your profile, sign-in sessions, study conversations and transcripts, simulation records, challenge attempts, learning points and app-side purchase records. Technical backups, security logs and records held by payment or sign-in providers can follow separate retention schedules.'],
                 'Subscriptions and Apple sign-in' => ['Cancel recurring billing in the Apple or Google account where you subscribed. If you signed in with Apple, you can remove ABC Doctors in your Apple Account under Sign in with Apple after deleting your ABC Doctors account.'],

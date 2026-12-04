@@ -21,6 +21,10 @@ return [
                     'Apple, Google und RevenueCat verarbeiten oder überprüfen Käufe. Wir erhalten Kennungen und den Kauf- oder Abonnementstatus zur Freischaltung und Verwaltung von Guthaben. Die Stores teilen uns keine vollständigen Kartennummern mit.',
                     'Hosting-Anbieter verarbeiten Anfragen und technische Daten wie IP-Adressen und Fehlerprotokolle für Betrieb und Sicherheit. Die Website speichert die Sprachauswahl lokal. Anbieter, die Daten in unserem Auftrag verarbeiten, müssen sie nach dieser Erklärung und geltendem Recht schützen. Eigenständig handelnde Anbieter wenden auch ihre eigenen Datenschutzbedingungen an.',
                 ],
+                'Ärztlicher Beitrag und die Rolle von MarkAI' => [
+                    'Die Lerninhalte von ABC Doctors wurden mit fachlicher Unterstützung von zugelassenen Ärztinnen und Ärzten bei ABC in Sarajevo entwickelt.',
+                    'MarkAI unterstützt dich beim Lernen und kann unvollständige oder falsche Antworten geben. Wende dich bei Entscheidungen über reale Patienten an qualifiziertes Gesundheitspersonal.',
+                ],
                 'Aufbewahrung und deine Möglichkeiten' => [
                     'Kontodaten bleiben gespeichert, solange sie für das Konto erforderlich sind. Durch die Löschung werden das aktive Konto und zugehörige Daten aus ABC Doctors entfernt. Für Protokolle, Sicherungskopien und Aufzeichnungen externer Anbieter gelten gesonderte Fristen. Gesetzlich erforderliche Daten können aufbewahrt werden.',
                     'Unter info@qla.dev kannst du Auskunft, Berichtigung oder Löschung anfragen. Lösche dein Konto im Profil oder über die Seite Konto löschen. Ein Widerruf der KI-Einwilligung beendet künftige Übermittlungen aus der App. Frühere Sitzungen werden dadurch nicht gelöscht.',
@@ -47,7 +51,7 @@ return [
             'title' => 'ABC Doctors Konto löschen', 'intro' => 'Du kannst dein Konto in der App dauerhaft löschen oder die Löschung nach der Deinstallation anfragen.',
             'action' => 'Löschung per E-Mail beantragen', 'subject' => 'ABC Doctors Kontolöschung',
             'sections' => [
-                'In der App' => ['Öffne Profil und dann Daten und Datenschutz. Wähle Konto löschen und bestätige. Damit wirst du abgemeldet. Konto und zugehörige Lerndaten werden entfernt.'],
+                'In der App' => ['Öffne Profil und dann Daten. Wähle Konto löschen und bestätige. Damit wirst du abgemeldet. Konto und zugehörige Lerndaten werden entfernt.'],
                 'Ohne App' => ['Schreibe an info@qla.dev, nenne die E-Mail-Adresse deines Kontos und bitte um Löschung des Kontos und seiner Daten. Gib eine Apple-Weiterleitungsadresse an, falls du sie kennst. Der Support prüft zunächst, dass dir das Konto gehört, und bestätigt das Ergebnis. Sende kein Passwort.'],
                 'Welche Daten gelöscht werden' => ['Wir entfernen Profil, Sitzungen, Lerngespräche, Transkripte, Simulationen, Tagesaufgaben, Lernpunkte und Kaufaufzeichnungen der App. Für Sicherungskopien, technische Protokolle und Aufzeichnungen externer Anbieter können gesonderte Fristen gelten.'],
                 'Abonnements und Apple-Anmeldung' => ['Kündige Abonnements im für den Kauf verwendeten Apple- oder Google-Konto. Wenn du dich über Apple angemeldet hast, kannst du ABC Doctors nach dem Löschen im Apple-Konto unter Mit Apple anmelden entfernen.'],

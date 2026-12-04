@@ -17,6 +17,10 @@ return [
                     'Kada pristaneš na AI obradu i koristiš MarkAI, OpenRouter i njegovi odabrani pružaoci AI modela obrađuju poslani tekst, kontekst razgovora i materijale radi podučavanja, generisanja zadataka i povratnih informacija. OpenAI obrađuje glasovne sesije i zvuk poslan za transkripciju. Odgovori i transkripti mogu ostati u historiji aplikacije.',
                     'Mikrofon se koristi kad odabereš glasovnu funkciju. Kamera i fotografije služe za odabir materijala za učenje gdje je ta opcija dostupna. Dozvole možeš promijeniti u postavkama uređaja, a pristanak za buduću AI obradu povući u profilu. Koristi izmišljene ili anonimizovane slučajeve i ne unosi identitet pacijenta ili povjerljivu dokumentaciju.',
                 ],
+                'Stručni doprinos i uloga MarkAI-ja' => [
+                    'Obrazovni sadržaj ABC Doctors oblikovan je uz stručni doprinos licenciranih ljekara iz ABC-a u Sarajevu.',
+                    'MarkAI je savjetnik za učenje i može dati nepotpune ili pogrešne odgovore. Za odluke o stvarnim pacijentima potraži savjet kvalifikovanog zdravstvenog radnika.',
+                ],
                 'Naplata, infrastruktura i web stranica' => [
                     'Apple, Google i RevenueCat obrađuju ili potvrđuju kupovine. Primamo identifikatore i status kupovine ili pretplate radi aktivacije i upravljanja saldom. Trgovine nam ne šalju puni broj platne kartice.',
                     'Pružaoci hostinga obrađuju zahtjeve i tehničke podatke poput IP adresa i zapisa grešaka radi rada i zaštite usluge. Web stranica lokalno čuva odabrani jezik. Od pružalaca koji obrađuju podatke u naše ime tražimo zaštitu u skladu s ovom politikom i primjenjivim propisima. Samostalni pružaoci primjenjuju i vlastita pravila privatnosti.',
@@ -48,7 +52,7 @@ return [
             'title' => 'Izbriši račun ABC Doctors', 'intro' => 'Račun možeš trajno izbrisati u aplikaciji ili poslati zahtjev ako aplikaciju više nemaš.',
             'action' => 'Pošalji zahtjev za brisanje', 'subject' => 'ABC Doctors zahtjev za brisanje računa',
             'sections' => [
-                'U aplikaciji' => ['U profilu otvori Podaci i privatnost, odaberi Izbriši račun i potvrdi. Time se odjavljuješ i uklanjaju se račun i povezani podaci o učenju.'],
+                'U aplikaciji' => ['U profilu otvori Podaci, odaberi Izbriši račun i potvrdi. Time se odjavljuješ i uklanjaju se račun i povezani podaci o učenju.'],
                 'Bez aplikacije' => ['Piši na info@qla.dev, navedi e-mail iz profila i zatraži brisanje računa i podataka. Ako koristiš skriveni Apple e-mail, navedi adresu za prosljeđivanje ako je znaš. Podrška potvrđuje vlasništvo prije obrade i javlja ishod. Ne šalji lozinku.'],
                 'Šta se briše' => ['Brišemo profil, prijave, razgovore, transkripte, simulacije, pokušaje izazova, bodove i zapise kupovina u aplikaciji. Sigurnosne kopije, tehnički zapisi i zapisi vanjskih pružalaca mogu imati zasebne rokove čuvanja.'],
                 'Pretplate i Apple prijava' => ['Pretplatu otkaži na Apple ili Google računu s kojeg je kupljena. Ako si se prijavio putem Applea, nakon brisanja možeš ukloniti ABC Doctors u Apple računu pod Prijava putem Applea.'],
