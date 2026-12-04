@@ -32,6 +32,7 @@ class MessageController extends Controller
             'mode' => ['sometimes', 'required', \App\Support\ConversationMode::RULE],
             'client_turn_id' => ['sometimes', 'required', 'uuid'],
             'quiz_question' => ['sometimes', 'boolean'],
+            'automatic_prompt' => ['sometimes', 'boolean'],
         ]);
 
         $conversation = Conversation::with('skill')->findOrFail($data['conversation_id']);
@@ -66,7 +67,9 @@ class MessageController extends Controller
                     'conversation_id' => $conversation->id, 'role' => Message::ROLE_USER,
                     'body' => $data['body'], 'modality' => $modality,
                     'realtime_item_id' => $key, 'sent_at' => now(),
-                    'meta' => ['mode' => $data['mode'] ?? null, 'status' => 'completed'] + (($data['quiz_question'] ?? false) ? ['quiz_question' => true] : []),
+                    'meta' => ['mode' => $data['mode'] ?? null, 'status' => 'completed']
+                        + (($data['quiz_question'] ?? false) ? ['quiz_question' => true] : [])
+                        + (($data['automatic_prompt'] ?? false) ? ['automatic_prompt' => true] : []),
                 ]);
                 $reply = $mark->reply($conversation, $sent);
                 if ($key) $reply->update(['realtime_item_id' => 'reply_'.$data['client_turn_id']]);
