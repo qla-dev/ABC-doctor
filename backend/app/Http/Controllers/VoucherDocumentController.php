@@ -10,10 +10,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class VoucherDocumentController extends Controller
 {
-    public function open(?string $code = null): Response
+    public function open(string $code): Response
     {
         return response()->view('vouchers.open', [
-            'appLink' => 'abcdoctor://voucher'.($code ? '?code='.rawurlencode($code) : ''),
+            'appLink' => 'abcdoctor://voucher?code='.rawurlencode($code),
         ], headers: ['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex, nofollow']);
     }
 

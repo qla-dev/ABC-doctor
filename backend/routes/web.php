@@ -3,7 +3,7 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'landing')->name('landing');
 Route::view('/{locale}', 'landing')->where('locale', 'ba|en|de')->name('landing.localized');
 
-Route::get('/voucher/{code?}', [\App\Http\Controllers\VoucherDocumentController::class, 'open'])
+Route::get('/voucher/{code}', [\App\Http\Controllers\VoucherDocumentController::class, 'open'])
     ->where('code', '[a-fA-F0-9]{24}')->name('vouchers.open');
 Route::get('/admin/vouchers/{voucher}/pdf', [\App\Http\Controllers\VoucherDocumentController::class, 'pdf'])
     ->middleware(\App\Http\Middleware\PracticeAdmin::class)->name('vouchers.pdf');

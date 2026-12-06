@@ -34,7 +34,7 @@
             <td style="width: 108pt;"><a href="{{ $link }}"><img class="qr" src="{{ $qr }}" alt="Voucher redemption QR code"></a></td>
             <td class="text">
                 <h2>Scan to redeem</h2>
-                <p>Open ABC Doctors, sign in and confirm the voucher. You can also enter the code on the voucher screen.</p>
+                <p>Scan the QR code or tap Open voucher. Sign in to ABC Doctors and confirm the prefilled code.</p>
                 <p class="code">{{ strtoupper(implode('-', str_split($voucher->code, 4))) }}</p>
                 <a href="{{ $link }}">Open voucher</a>
             </td>

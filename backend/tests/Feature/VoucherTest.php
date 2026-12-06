@@ -80,6 +80,7 @@ class VoucherTest extends TestCase
         $this->assertStringStartsWith('%PDF-', $response->getContent());
         $this->get(route('vouchers.open', ['code' => $voucher->code]))
             ->assertOk()->assertSee('abcdoctor://voucher?code='.$voucher->code);
+        $this->get('/voucher')->assertNotFound();
 
         $this->actingAs(User::factory()->create())
             ->get(route('vouchers.pdf', $voucher))->assertForbidden();
