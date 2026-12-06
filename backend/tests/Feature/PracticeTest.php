@@ -32,7 +32,7 @@ class PracticeTest extends TestCase
         }
         $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
         Http::preventStrayRequests();
-        $this->doctor = User::factory()->create();
+        $this->doctor = User::factory()->create(['messages_balance' => 10, 'voice_minutes_balance' => 10]);
         app(StarterWorkflows::class)->import();
         foreach (Workflow::all() as $w) {
             app(Practice::class)->publish($w);

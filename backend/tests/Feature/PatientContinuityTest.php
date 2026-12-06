@@ -21,7 +21,7 @@ class PatientContinuityTest extends TestCase
         }
         // Each test has a new in-memory connection. No reset, wipe, rollback or seed command.
         $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
-        $this->actingAs(\App\Models\User::factory()->create(), 'sanctum');
+        $this->actingAs(\App\Models\User::factory()->create(['messages_balance' => 10, 'voice_minutes_balance' => 10]), 'sanctum');
         Http::preventStrayRequests();
         config([
             'services.openai.key' => 'test-key',

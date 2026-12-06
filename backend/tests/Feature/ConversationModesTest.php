@@ -15,7 +15,7 @@ class ConversationModesTest extends TestCase
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'sqlite' || DB::connection()->getDatabaseName() !== ':memory:') throw new \RuntimeException('Only in-memory SQLite permitted.');
         $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
-        $this->actingAs(User::factory()->create(), 'sanctum');
+        $this->actingAs(User::factory()->create(['messages_balance' => 1, 'voice_minutes_balance' => 3]), 'sanctum');
         config(['services.openrouter.key' => 'test', 'services.openai.key' => 'test']);
         Http::preventStrayRequests();
         Http::fake([
@@ -46,7 +46,9 @@ class ConversationModesTest extends TestCase
         $second = $this->postJson('/api/messages', $request)->assertCreated()->json('data');
         $this->assertEquals($first, $second);
         $this->assertSame(2, Conversation::find($id)->messages()->count());
+        $this->assertSame(0, auth()->user()->fresh()->messages_balance);
         Http::assertSentCount(1);
+        $this->postJson('/api/messages', array_diff_key($request, ['client_turn_id' => true]))->assertStatus(402);
         $this->postJson('/api/messages', array_replace($request, ['body' => 'Different']))->assertConflict();
     }
 
@@ -66,9 +68,11 @@ class ConversationModesTest extends TestCase
         config(['services.openrouter.key' => '']);
         $request = ['conversation_id' => $id, 'mode' => 'text_text', 'body' => 'Hello', 'client_turn_id' => 'd38f7088-d297-45b4-9dc9-d7e49f5542d1'];
         $this->postJson('/api/messages', $request)->assertStatus(503);
+        $this->assertSame(1, auth()->user()->fresh()->messages_balance);
         $this->assertSame(0, Conversation::find($id)->messages()->count());
         config(['services.openrouter.key' => 'test']);
         $this->postJson('/api/messages', $request)->assertCreated();
+        $this->assertSame(0, auth()->user()->fresh()->messages_balance);
         $this->assertSame(2, Conversation::find($id)->messages()->count());
     }
 

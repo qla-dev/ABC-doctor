@@ -36,6 +36,7 @@ final class AiUsage
         return Crypt::encryptString(json_encode([
             'session' => (string) Str::uuid(),
             'user' => $userId,
+            'issued_at' => now()->timestamp,
             'expires' => now()->addDay()->timestamp,
             'realtime' => $realtimeModel,
             'transcription' => $transcriptionModel,

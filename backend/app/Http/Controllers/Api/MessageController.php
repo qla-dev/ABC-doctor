@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\User;
 use App\Services\MarkResponder;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -54,7 +55,7 @@ class MessageController extends Controller
         // Serialize turns on the conversation, including retries whose first HTTP response was lost.
         // The reply and its input commit together; a crashed worker leaves neither half behind.
         try {
-            [$sent, $reply, $opening] = \Illuminate\Support\Facades\DB::transaction(function () use ($conversation, $data, $modality, $mark) {
+            [$sent, $reply, $opening] = \Illuminate\Support\Facades\DB::transaction(function () use ($conversation, $data, $modality, $mark, $request) {
                 $conversation = Conversation::whereKey($conversation->id)->lockForUpdate()->firstOrFail();
                 $key = isset($data['client_turn_id']) ? 'turn_'.$data['client_turn_id'] : null;
                 if ($key && ($sent = $conversation->messages()->where('realtime_item_id', $key)->first())) {
@@ -62,6 +63,10 @@ class MessageController extends Controller
                     $reply = $conversation->messages()->where('realtime_item_id', 'reply_'.$data['client_turn_id'])->firstOrFail();
                     return [$sent, $reply, null];
                 }
+                $charged = User::whereKey($request->user()->id)->where('messages_balance', '>', 0)
+                    ->decrement('messages_balance');
+                abort_unless($charged, 402, 'No message credits remaining.');
+
                 $opening = ! $conversation->messages()->exists() ? $mark->open($conversation) : null;
                 $sent = Message::create([
                     'conversation_id' => $conversation->id, 'role' => Message::ROLE_USER,

@@ -76,7 +76,7 @@ class HandbookTest extends TestCase
     public function test_chat_quiz_persists_one_question_per_turn_and_retries_invalid_output(): void
     {
         config(['services.openrouter.key' => 'test']);
-        $this->actingAs(User::factory()->create(), 'sanctum');
+        $this->actingAs(User::factory()->create(['messages_balance' => 2]), 'sanctum');
         $first = ['question' => 'First question?', 'options' => ['A1', 'B1', 'C1', 'D1'], 'correctIndex' => 1, 'explanation' => 'First explanation.'];
         $second = ['question' => 'Second question?', 'options' => ['A2', 'B2', 'C2', 'D2'], 'correctIndex' => 2, 'explanation' => 'Second explanation.'];
         $completion = fn (string $content) => ['choices' => [['message' => ['content' => $content]]]];
@@ -105,7 +105,7 @@ class HandbookTest extends TestCase
     public function test_generated_study_history_filters_formats_and_excludes_empty_threads(): void
     {
         config(['services.openrouter.key' => 'test']);
-        $this->actingAs(User::factory()->create(), 'sanctum');
+        $this->actingAs(User::factory()->create(['messages_balance' => 14]), 'sanctum');
         $items = [
             'multiple' => ['question' => 'Choose one.', 'options' => ['One', 'Two', 'Three', 'Four'], 'correctIndex' => 0, 'explanation' => 'First explanation.'],
             'truefalse' => ['question' => 'True or false?', 'correctIndex' => 1, 'explanation' => 'Second explanation.'],
@@ -155,7 +155,7 @@ class HandbookTest extends TestCase
     public function test_custom_study_uses_the_saved_format_order_and_offers_missed_question_review(): void
     {
         config(['services.openrouter.key' => 'test']);
-        $this->actingAs(User::factory()->create(), 'sanctum');
+        $this->actingAs(User::factory()->create(['messages_balance' => 4]), 'sanctum');
         $responses = Http::sequence();
         foreach ([
             ['question' => 'True or false?', 'correctIndex' => 0, 'explanation' => 'Why it is true.'],

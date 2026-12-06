@@ -5,15 +5,49 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\User;
 use App\Services\AiUsage;
 use App\Services\MarkInstructions;
 use App\Services\OpenAiRealtimeClient;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MarkRealtimeController extends Controller
 {
+    public function duration(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'token' => ['required', 'string', 'max:2048'],
+            'seconds' => ['required', 'integer', 'min:1', 'max:3600'],
+        ]);
+        $userId = $request->user()->id;
+        $session = AiUsage::session($data['token'], $userId);
+        abort_unless(isset($session['realtime'], $session['issued_at']), 403);
+        abort_if($data['seconds'] > now()->timestamp - $session['issued_at'] + 1, 422, 'Invalid connected duration.');
+
+        $minutes = (int) ceil($data['seconds'] / 60);
+        $result = DB::transaction(function () use ($userId, $session, $minutes) {
+            $user = User::whereKey($userId)->lockForUpdate()->firstOrFail();
+            $calls = DB::table('voice_credit_sessions');
+            $previous = (int) $calls->where('id', $session['session'])->value('charged_minutes');
+            $balance = $user->voice_minutes_balance;
+            $charge = min($balance, max(0, $minutes - $previous));
+            if ($charge > 0) {
+                $user->decrement('voice_minutes_balance', $charge);
+                DB::table('voice_credit_sessions')->updateOrInsert(
+                    ['id' => $session['session']],
+                    ['user_id' => $userId, 'charged_minutes' => $previous + $charge],
+                );
+            }
+
+            return ['voice_minutes' => $balance - $charge, 'charged_minutes' => $previous + $charge];
+        }, attempts: 3);
+
+        return ApiResponse::ok($result);
+    }
+
     public function usage(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -125,6 +159,9 @@ class MarkRealtimeController extends Controller
             return ApiResponse::fail('Voice is not configured.', ['key' => ['OPENAI_API_KEY is not set.']], 503);
         }
 
+        $balance = $request->user()->voice_minutes_balance;
+        abort_if($balance <= 0, 402, 'No voice minutes remaining.');
+
         try {
             $history = $conversation->messages()->whereIn('role', ['user', 'assistant'])
                 ->get(['id', 'role', 'body'])->toArray();
@@ -143,6 +180,7 @@ class MarkRealtimeController extends Controller
             );
             $secret['history'] = $history;
             $secret['opens_conversation'] = $opens;
+            $secret['max_connected_seconds'] = min(3600, $balance * 60);
             $secret['usage_token'] = AiUsage::sessionToken(
                 $request->user()->id, $secret['model'], (string) config('services.openai.transcribe_model'),
             );

@@ -90,4 +90,25 @@ class AiUsageTest extends TestCase
             ->assertSee('$0.0170')
             ->assertSee('1 without cost');
     }
+
+    public function test_connected_duration_charges_each_started_minute_only_once(): void
+    {
+        $owner = User::factory()->create(['voice_minutes_balance' => 2]);
+        $other = User::factory()->create();
+        $token = AiUsage::sessionToken($owner->id, 'gpt-realtime-2.1', 'gpt-4o-transcribe');
+        $endpoint = '/api/mark/realtime/duration';
+
+        $this->actingAs($other, 'sanctum')->postJson($endpoint, ['token' => $token, 'seconds' => 1])->assertForbidden();
+        $this->actingAs($owner, 'sanctum')->postJson($endpoint, ['token' => $token, 'seconds' => 61])->assertUnprocessable();
+        $this->postJson($endpoint, ['token' => $token, 'seconds' => 1])->assertOk()->assertJsonPath('data.voice_minutes', 1);
+
+        $this->travel(121)->seconds();
+        foreach ([60 => 1, 61 => 0, 121 => 0, 15 => 0] as $seconds => $remaining) {
+            $this->postJson($endpoint, compact('token', 'seconds'))->assertOk()->assertJsonPath('data.voice_minutes', $remaining);
+        }
+
+        $this->assertSame(0, $owner->fresh()->voice_minutes_balance);
+        $this->assertDatabaseCount('voice_credit_sessions', 1);
+        $this->assertDatabaseHas('voice_credit_sessions', ['user_id' => $owner->id, 'charged_minutes' => 2]);
+    }
 }
