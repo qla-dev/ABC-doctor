@@ -47,6 +47,7 @@ Route::get('conversations/{conversation}', [ConversationController::class, 'show
 Route::get('conversations/{conversation}/messages', [MessageController::class, 'index']);
 
 Route::post('mark/realtime/session', [MarkRealtimeController::class, 'store']);
+Route::post('mark/realtime/usage', [MarkRealtimeController::class, 'usage'])->middleware('throttle:180,1');
 Route::post('mark/realtime/transcript', [MarkRealtimeController::class, 'transcript']);
 Route::post('mark/realtime/transcription', [MarkRealtimeController::class, 'transcription'])->middleware('throttle:30,1');
 

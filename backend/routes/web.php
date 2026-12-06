@@ -17,6 +17,7 @@ Route::middleware([\App\Http\Middleware\PracticeAdmin::class,\App\Http\Middlewar
  Route::get('{case}',fn(\App\Models\ScenarioCase $case)=>view('practice-preview',['case'=>$case]))->name('practice.preview');
  Route::post('{case}/start',function(\Illuminate\Http\Request $r,\App\Models\ScenarioCase $case,\App\Services\Practice $practice) { return \App\Support\ApiResponse::ok($practice->start($r->user(),null,$case)); });
  Route::post('session/voice',[\App\Http\Controllers\Api\MarkRealtimeController::class,'store']);
+ Route::post('session/usage',[\App\Http\Controllers\Api\MarkRealtimeController::class,'usage'])->middleware('throttle:180,1');
  Route::post('session/transcript',[\App\Http\Controllers\Api\MarkRealtimeController::class,'transcript']);
  Route::get('session/{conversation}',[\App\Http\Controllers\Api\PracticeController::class,'show']);
  Route::post('session/{conversation}/events',[\App\Http\Controllers\Api\PracticeController::class,'event']);

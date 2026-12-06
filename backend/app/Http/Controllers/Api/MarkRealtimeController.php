@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Services\AiUsage;
 use App\Services\MarkInstructions;
 use App\Services\OpenAiRealtimeClient;
 use App\Support\ApiResponse;
@@ -13,6 +14,36 @@ use Illuminate\Http\Request;
 
 class MarkRealtimeController extends Controller
 {
+    public function usage(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'token' => ['required', 'string', 'max:2048'],
+            'kind' => ['required', 'in:realtime,transcription'],
+            'id' => ['required', 'string', 'max:110', 'regex:/^[a-zA-Z0-9_-]+$/'],
+            'usage' => ['required', 'array:input_tokens,output_tokens,input_token_details,output_token_details,seconds'],
+            'usage.input_tokens' => ['required_without:usage.seconds', 'integer', 'min:0', 'max:1000000'],
+            'usage.output_tokens' => ['required_without:usage.seconds', 'integer', 'min:0', 'max:1000000'],
+            'usage.seconds' => ['prohibited_unless:kind,transcription', 'numeric', 'min:0', 'max:3600'],
+            'usage.input_token_details' => ['sometimes', 'nullable', 'array:text_tokens,audio_tokens,image_tokens,cached_tokens,cached_tokens_details'],
+            'usage.input_token_details.cached_tokens' => ['sometimes', 'integer', 'min:0', 'max:1000000'],
+            'usage.input_token_details.cached_tokens_details' => ['sometimes', 'nullable', 'array:text_tokens,audio_tokens,image_tokens'],
+            'usage.output_token_details' => ['sometimes', 'nullable', 'array:text_tokens,audio_tokens,image_tokens'],
+            ...collect(['input_token_details', 'input_token_details.cached_tokens_details', 'output_token_details'])
+                ->crossJoin(['text_tokens', 'audio_tokens', 'image_tokens'])
+                ->mapWithKeys(fn (array $keys) => ['usage.'.implode('.', $keys) => ['sometimes', 'integer', 'min:0', 'max:1000000']])
+                ->all(),
+        ]);
+        $session = AiUsage::session($data['token'], $request->user()->id);
+        $model = $session[$data['kind']] ?? null;
+        abort_unless($model, 403);
+
+        if (! AiUsage::voice($data['kind'], $session['session'].':'.$data['id'], $model, $data['usage'])) {
+            return ApiResponse::fail('Usage could not be recorded.', [], 503);
+        }
+
+        return ApiResponse::ok(null, 'Usage received.');
+    }
+
     /**
      * One side of a spoken turn, saved as an ordinary message.
      *
@@ -112,6 +143,9 @@ class MarkRealtimeController extends Controller
             );
             $secret['history'] = $history;
             $secret['opens_conversation'] = $opens;
+            $secret['usage_token'] = AiUsage::sessionToken(
+                $request->user()->id, $secret['model'], (string) config('services.openai.transcribe_model'),
+            );
         } catch (\Throwable $e) {
             return ApiResponse::fail('Could not start a voice session.', ['openai' => [$e->getMessage()]], 502);
         }
@@ -148,6 +182,7 @@ class MarkRealtimeController extends Controller
 
         try {
             $secret = $openai->mintTranscription($context);
+            $secret['usage_token'] = AiUsage::sessionToken($request->user()->id, null, $secret['model']);
         } catch (\Throwable $e) {
             return ApiResponse::fail('Could not start a transcription session.', ['openai' => [$e->getMessage()]], 502);
         }

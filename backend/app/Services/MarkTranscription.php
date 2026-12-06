@@ -42,6 +42,7 @@ class MarkTranscription
         }
 
         $url = rtrim((string) config('services.openai.base_url'), '/').'/audio/transcriptions';
+        $model = (string) config('services.openai.transcribe_model');
 
         // A filename with the real extension is not decoration: the endpoint decides how to
         // decode the bytes from it, and an m4a sent as `blob` comes back as an unsupported
@@ -51,7 +52,7 @@ class MarkTranscription
             ->timeout(60)
             ->attach('file', $audio, 'turn.'.$format)
             ->post($url, array_filter([
-                'model' => (string) config('services.openai.transcribe_model'),
+                'model' => $model,
                 /**
                  * Pinned, unlike the realtime session's transcriber. That one hears one utterance
                  * at a time inside a running conversation and can afford to detect per utterance;
@@ -73,6 +74,8 @@ class MarkTranscription
             // credentials and somebody's voice. The status is all that leaves this class.
             throw new RuntimeException('Transcription failed (HTTP '.$response->status().').');
         }
+
+        AiUsage::voice('transcription', $response->header('x-request-id') ?: (string) \Illuminate\Support\Str::uuid(), $model, (array) $response->json('usage'));
 
         $text = trim((string) $response->json('text', ''));
         if ($text === '') {

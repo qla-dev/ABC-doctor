@@ -93,6 +93,13 @@ class OpenRouterClient
             throw new \RuntimeException("OpenRouter {$response->status()}: {$reason}");
         }
 
+        $usage = (array) ($response->json('usage') ?? []);
+        AiUsage::text(
+            (string) ($response->json('id') ?? \Illuminate\Support\Str::uuid()),
+            (string) ($response->json('model') ?? $model),
+            $usage,
+        );
+
         $content = $response->json('choices.0.message.content');
 
         $toolCalls = $response->json('choices.0.message.tool_calls') ?? [];
@@ -104,7 +111,7 @@ class OpenRouterClient
             'content' => trim($content ?? ''),
             'tool_calls' => $toolCalls,
             'model' => $model,
-            'usage' => (array) ($response->json('usage') ?? []),
+            'usage' => $usage,
             'latency_ms' => $latency,
         ];
     }
