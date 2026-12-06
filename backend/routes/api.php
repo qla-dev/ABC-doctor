@@ -62,6 +62,7 @@ Route::post('mark/transcribe', [MarkTranscriptionController::class, 'store'])->m
 Route::post('messages', [MessageController::class, 'store']);
 
 Route::get('purchases', [PurchaseController::class, 'index']);
+Route::post('vouchers/redeem', [\App\Http\Controllers\Api\VoucherController::class, 'redeem'])->middleware('throttle:10,1');
 Route::post('purchases', [PurchaseController::class, 'grant']);
 Route::post('purchases/recharge', [PurchaseController::class, 'recharge']);
 

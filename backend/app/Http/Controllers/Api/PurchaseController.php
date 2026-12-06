@@ -130,8 +130,7 @@ class PurchaseController extends Controller
             'paid_messages' => $user->messages_balance,
             'daily_messages' => $daily,
             'voice_minutes' => $user->voice_minutes_balance,
-            'subscription_tier' => $user->subscription_tier,
-            'subscription_expires_at' => $user->subscription_expires_at?->toIso8601String(),
+            ...app(\App\Services\VoucherRedemption::class)->effectivePlan($user),
         ], $message);
     }
 }
