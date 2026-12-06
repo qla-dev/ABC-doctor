@@ -4,6 +4,11 @@ return [
     'language' => 'Seitensprache',
     'apple_eula' => 'Apples Standardlizenzvertrag für Apps',
     'apple_account' => 'Mit Apple anmelden verwalten',
+    'site' => [
+        'title' => 'ABC Doctors · Lerne am Fall.',
+        'description' => 'Lerne mit einem Handbuch von Fachärztinnen und Fachärzten, prüfe dein Wissen und übe mit simulierten Patienten.',
+        'noscript' => 'Aktiviere JavaScript für die interaktive Website von ABC Doctors. Support und rechtliche Informationen findest du unten.',
+    ],
     'pages' => [
         'privacy' => [
             'title' => 'Datenschutzerklärung',
@@ -22,8 +27,8 @@ return [
                     'Hosting-Anbieter verarbeiten Anfragen und technische Daten wie IP-Adressen und Fehlerprotokolle für Betrieb und Sicherheit. Die Website speichert die Sprachauswahl lokal. Anbieter, die Daten in unserem Auftrag verarbeiten, müssen sie nach dieser Erklärung und geltendem Recht schützen. Eigenständig handelnde Anbieter wenden auch ihre eigenen Datenschutzbedingungen an.',
                 ],
                 'Ärztlicher Beitrag und die Rolle von MarkAI' => [
-                    'Die Lerninhalte von ABC Doctors wurden mit fachlicher Unterstützung von zugelassenen Ärztinnen und Ärzten bei ABC in Sarajevo entwickelt.',
-                    'MarkAI unterstützt dich beim Lernen und kann unvollständige oder falsche Antworten geben. Wende dich bei Entscheidungen über reale Patienten an qualifiziertes Gesundheitspersonal.',
+                    'Ein Team zugelassener Fachärztinnen und Fachärzte mit klinischer Erfahrung bei ABC in Sarajevo erstellt die Themen, Lektionen und Texte des Handbuchs. qla.dev betreibt die App und die Website.',
+                    'MarkAI hilft dir, dein Wissen zu überprüfen, und bereitet die ärztlich erstellten Inhalte als Erklärungen, Karteikarten und Übungsfragen auf. KI-Antworten können unvollständig oder falsch sein. Prüfe sie anhand des Handbuchs oder medizinischer Fachliteratur. Wende dich bei Entscheidungen über reale Patienten an qualifiziertes Gesundheitspersonal.',
                 ],
                 'Aufbewahrung und deine Möglichkeiten' => [
                     'Kontodaten bleiben gespeichert, solange sie für das Konto erforderlich sind. Durch die Löschung werden das aktive Konto und zugehörige Daten aus ABC Doctors entfernt. Für Protokolle, Sicherungskopien und Aufzeichnungen externer Anbieter gelten gesonderte Fristen. Gesetzlich erforderliche Daten können aufbewahrt werden.',
@@ -43,6 +48,10 @@ return [
             'title' => 'Support', 'intro' => 'Das Team von qla.dev hilft dir bei Fragen zu ABC Doctors für iPhone und Android.',
             'action' => 'Support per E-Mail kontaktieren', 'subject' => 'ABC Doctors Support',
             'sections' => [
+                'Wer die Inhalte erstellt' => [
+                    'Fachärztinnen und Fachärzte mit klinischer Erfahrung erstellen das Handbuch. MarkAI hilft dir, dein Wissen zu überprüfen, und bereitet das Material als Erklärungen, Karteikarten und Übungsfragen auf.',
+                    'Falls dir eine Erklärung oder Frage fehlerhaft erscheint, sende uns den Titel des Themas und beschreibe, was dir aufgefallen ist. Prüfe KI-Antworten anhand des Handbuchs oder medizinischer Fachliteratur. Wende dich bei Entscheidungen über reale Patienten an qualifiziertes Gesundheitspersonal.',
+                ],
                 'Was du angeben kannst' => ['Beschreibe das Problem und nenne Gerät und App-Version. Sende keine Passwörter, Kartendaten oder Patientendaten.'],
                 'Käufe und Konto' => ['Kaufverlauf und Kündigung findest du in deinem Apple- oder Google-Konto. Die Seite zur Kontolöschung erklärt, wie du Konto und Lerndaten entfernen kannst.'],
             ],

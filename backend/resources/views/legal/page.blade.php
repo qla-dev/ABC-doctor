@@ -1,9 +1,11 @@
 @php
-    $language = request()->query('lang');
-    $language = is_string($language) && in_array($language, ['bs', 'en', 'de'], true) ? $language : 'bs';
+    use App\Support\PublicSiteLanguage;
+
+    $language = PublicSiteLanguage::resolve($locale ?? request()->query('lang'));
     $pages = trans('legal.pages', [], $language);
     $document = $pages[$page];
     $email = 'info@qla.dev';
+    $localizedRoute = fn ($name, $code) => route($name, ['locale' => PublicSiteLanguage::ROUTES[$code]]);
 @endphp
 <!doctype html>
 <html lang="{{ $language }}">
@@ -11,6 +13,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#090e1a">
+    <meta name="description" content="{{ $document['intro'] }}">
+    <link rel="canonical" href="{{ $localizedRoute('legal.localized.'.$page, $language) }}">
+    @foreach (PublicSiteLanguage::NAMES as $code => $label)
+        <link rel="alternate" hreflang="{{ $code }}" href="{{ $localizedRoute('legal.localized.'.$page, $code) }}">
+    @endforeach
     <link rel="icon" type="image/png" href="{{ asset('landing/icon.png') }}">
     <title>{{ $document['title'] }} · ABC Doctors</title>
     <style>
@@ -33,10 +40,10 @@
 </head>
 <body>
     <header>
-        <a href="{{ route('landing') }}">ABC Doctors</a>
+        <a href="{{ $localizedRoute('landing.localized', $language) }}">ABC Doctors</a>
         <nav aria-label="{{ trans('legal.language', [], $language) }}">
-            @foreach (['bs' => 'Bosanski', 'en' => 'English', 'de' => 'Deutsch'] as $code => $label)
-                <a lang="{{ $code }}" @if ($code === $language) aria-current="page" @endif href="{{ route('legal.'.$page, ['lang' => $code]) }}">{{ $label }}</a>
+            @foreach (PublicSiteLanguage::NAMES as $code => $label)
+                <a lang="{{ $code }}" @if ($code === $language) aria-current="page" @endif href="{{ $localizedRoute('legal.localized.'.$page, $code) }}">{{ $label }}</a>
             @endforeach
         </nav>
     </header>
@@ -65,7 +72,7 @@
     <footer>
         <nav aria-label="ABC Doctors">
             @foreach ($pages as $name => $entry)
-                <a @if ($name === $page) aria-current="page" @endif href="{{ route('legal.'.$name, ['lang' => $language]) }}">{{ $entry['title'] }}</a>
+                <a @if ($name === $page) aria-current="page" @endif href="{{ $localizedRoute('legal.localized.'.$name, $language) }}">{{ $entry['title'] }}</a>
             @endforeach
         </nav>
     </footer>

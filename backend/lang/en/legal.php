@@ -4,6 +4,11 @@ return [
     'language' => 'Page language',
     'apple_eula' => 'Apple’s standard app license agreement',
     'apple_account' => 'Manage Sign in with Apple',
+    'site' => [
+        'title' => 'ABC Doctors · Study the case.',
+        'description' => 'Study with a handbook written by specialist physicians, check your knowledge, and practice with simulated patients.',
+        'noscript' => 'Enable JavaScript for the interactive ABC Doctors site. Support and policy pages are available below.',
+    ],
     'pages' => [
         'privacy' => [
             'title' => 'Privacy policy',
@@ -22,8 +27,8 @@ return [
                     'Hosting and infrastructure providers process requests and technical information, such as IP addresses and error logs, to deliver and secure the service. The public website saves your language selection locally. We require providers processing personal data on our behalf to protect it in line with this policy and applicable law. Providers acting independently also apply their own privacy terms.',
                 ],
                 'Clinical input and the role of MarkAI' => [
-                    'ABC Doctors educational content was developed with professional input from licensed doctors at ABC in Sarajevo.',
-                    'MarkAI is a study adviser and can give incomplete or incorrect answers. Consult a qualified health professional for decisions about real patients.',
+                    'A team of licensed specialist physicians with clinical experience at ABC in Sarajevo prepares the handbook topics, lessons and texts. qla.dev operates the app and website.',
+                    'MarkAI helps you check your understanding and reshapes the team’s curated material into explanations, flashcards and practice questions. AI outputs can be incomplete or incorrect. Check them against the handbook or a clinical reference, and consult a qualified health professional for decisions about real patients.',
                 ],
                 'Retention and your choices' => [
                     'Account and study data are kept while needed to provide your account. Deleting your account removes the active account and associated records from ABC Doctors. Technical logs, backups and provider records follow separate retention schedules and records may be retained as required for legal, billing or security purposes.',
@@ -45,6 +50,10 @@ return [
             'intro' => 'Contact qla.dev for help with ABC Doctors on iPhone or Android.',
             'action' => 'Email support', 'subject' => 'ABC Doctors support',
             'sections' => [
+                'Who prepares the content' => [
+                    'The handbook is prepared by specialist physicians with clinical experience. MarkAI helps you check your understanding and turns the team’s material into explanations, flashcards and practice questions.',
+                    'If an explanation or question seems inaccurate, email the topic title and describe what you noticed. Use the handbook or a clinical reference to verify AI answers. Contact a qualified clinician for decisions about real patients.',
+                ],
                 'What to include' => ['Tell us which device and app version you use and what happened. Keep passwords, payment card details and patient information out of your message.'],
                 'Subscriptions and account help' => ['For purchase history and cancellation, use the Apple or Google account where you bought the subscription. The Delete account page has instructions for removing your ABC Doctors account and study data.'],
             ],

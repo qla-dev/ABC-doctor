@@ -20,6 +20,20 @@ class AccountPrivacyTest extends TestCase
         $this->get('/support?lang=de')->assertOk()->assertSee('info@qla.dev');
         $this->get('/delete-account?lang=en')->assertOk()->assertSee('Email an account deletion request');
         $this->get('/privacy?lang[]=en')->assertOk()->assertSee('Politika privatnosti');
+
+        foreach (['ba' => 'bs', 'en' => 'en', 'de' => 'de'] as $path => $language) {
+            foreach (['', '/support', '/privacy', '/terms', '/delete-account'] as $page) {
+                $this->get("/{$path}{$page}?lang=invalid")
+                    ->assertOk()
+                    ->assertSee('lang="'.$language.'"', false)
+                    ->assertSee(route('landing.localized', ['locale' => $path]), false);
+            }
+        }
+
+        $this->get('/en/support')->assertSee('specialist physicians')->assertSee('MarkAI');
+        $this->get('/de/privacy')->assertSee('klinischer Erfahrung')->assertSee('OpenRouter');
+        $this->get('/ba/privacy')->assertSee('tim licenciranih ljekara specijalista');
+        $this->get('/fr/support')->assertNotFound();
     }
 
     public function test_account_deletion_requires_confirmation_and_only_removes_the_signed_in_account(): void

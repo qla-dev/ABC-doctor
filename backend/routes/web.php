@@ -1,10 +1,15 @@
 <?php
 use Illuminate\Support\Facades\Route;
 Route::view('/', 'landing')->name('landing');
-Route::view('/privacy', 'legal.page', ['page' => 'privacy'])->name('legal.privacy');
-Route::view('/terms', 'legal.page', ['page' => 'terms'])->name('legal.terms');
-Route::view('/support', 'legal.page', ['page' => 'support'])->name('legal.support');
-Route::view('/delete-account', 'legal.page', ['page' => 'delete-account'])->name('legal.delete-account');
+Route::view('/{locale}', 'landing')->where('locale', 'ba|en|de')->name('landing.localized');
+
+foreach (['privacy', 'terms', 'support', 'delete-account'] as $page) {
+    Route::view('/'.$page, 'legal.page', ['page' => $page])->name('legal.'.$page);
+    Route::view('/{locale}/'.$page, 'legal.page', ['page' => $page])
+        ->where('locale', 'ba|en|de')
+        ->name('legal.localized.'.$page);
+}
+
 Route::get('/mark/skills/{path?}', fn() => redirect('/admin/mark-skills'))->where('path','.*');
 Route::get('/mark/{path?}', fn() => redirect('/admin'))->where('path','.*');
 

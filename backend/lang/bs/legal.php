@@ -4,6 +4,11 @@ return [
     'language' => 'Jezik stranice',
     'apple_eula' => 'Appleov standardni ugovor o licenci za aplikaciju',
     'apple_account' => 'Upravljaj prijavom putem Applea',
+    'site' => [
+        'title' => 'ABC Doctors · Uči klinički.',
+        'description' => 'Uči uz priručnik koji pišu ljekari specijalisti, provjeri znanje i vježbaj sa simuliranim pacijentima.',
+        'noscript' => 'Uključi JavaScript za interaktivni prikaz stranice ABC Doctors. Podrška i pravni dokumenti dostupni su ispod.',
+    ],
     'pages' => [
         'privacy' => [
             'title' => 'Politika privatnosti',
@@ -18,8 +23,8 @@ return [
                     'Mikrofon se koristi kad odabereš glasovnu funkciju. Kamera i fotografije služe za odabir materijala za učenje gdje je ta opcija dostupna. Dozvole možeš promijeniti u postavkama uređaja, a pristanak za buduću AI obradu povući u profilu. Koristi izmišljene ili anonimizovane slučajeve i ne unosi identitet pacijenta ili povjerljivu dokumentaciju.',
                 ],
                 'Stručni doprinos i uloga MarkAI-ja' => [
-                    'Obrazovni sadržaj ABC Doctors oblikovan je uz stručni doprinos licenciranih ljekara iz ABC-a u Sarajevu.',
-                    'MarkAI je savjetnik za učenje i može dati nepotpune ili pogrešne odgovore. Za odluke o stvarnim pacijentima potraži savjet kvalifikovanog zdravstvenog radnika.',
+                    'Teme, lekcije i tekstove priručnika priprema tim licenciranih ljekara specijalista s kliničkim iskustvom iz ABC-a u Sarajevu. Aplikacijom i web stranicom upravlja qla.dev.',
+                    'MarkAI ti pomaže da provjeriš znanje i preoblikuje stručno pripremljeno gradivo u objašnjenja, kartice i pitanja za vježbu. Odgovori mogu biti nepotpuni ili pogrešni. Provjeri ih u priručniku ili kliničkoj literaturi. Za odluke o stvarnim pacijentima potraži savjet kvalifikovanog zdravstvenog radnika.',
                 ],
                 'Naplata, infrastruktura i web stranica' => [
                     'Apple, Google i RevenueCat obrađuju ili potvrđuju kupovine. Primamo identifikatore i status kupovine ili pretplate radi aktivacije i upravljanja saldom. Trgovine nam ne šalju puni broj platne kartice.',
@@ -44,6 +49,10 @@ return [
             'title' => 'Podrška', 'intro' => 'Za pomoć s aplikacijom ABC Doctors na iPhoneu ili Androidu obrati se timu qla.dev.',
             'action' => 'Pošalji e-mail podršci', 'subject' => 'ABC Doctors podrška',
             'sections' => [
+                'Ko priprema sadržaj' => [
+                    'Priručnik pripremaju ljekari specijalisti s kliničkim iskustvom. MarkAI ti pomaže da provjeriš znanje i preoblikuje njihovo gradivo u objašnjenja, kartice i pitanja za vježbu.',
+                    'Ako ti se objašnjenje ili pitanje čini netačnim, pošalji naziv teme i opiši šta si primijetio. AI odgovore provjeri u priručniku ili kliničkoj literaturi. Za odluke o stvarnim pacijentima obrati se kvalifikovanom zdravstvenom radniku.',
+                ],
                 'Šta navesti' => ['Opiši šta se dogodilo i navedi uređaj i verziju aplikacije. Ne šalji lozinke, brojeve kartica ni podatke o pacijentima.'],
                 'Naplata i račun' => ['Historiju kupovina i otkazivanje provjeri na Apple ili Google računu. Upute za uklanjanje računa i podataka nalaze se na stranici za brisanje.'],
             ],

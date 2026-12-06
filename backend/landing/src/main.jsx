@@ -149,9 +149,13 @@ const legalPages = {
   de: { privacy: 'Datenschutz', terms: 'Nutzungsbedingungen', support: 'Support', 'delete-account': 'Konto löschen' },
 };
 
-function App({ adminUrl, legalBase }) {
-  const [language, setLanguage] = useState(savedLanguage);
+function App({ adminUrl, homeUrls, initialLanguage, legacyLegalBase }) {
+  const [language, setLanguage] = useState(() => languages.some(({ code }) => code === initialLanguage) ? initialLanguage : savedLanguage());
   const labels = copy[language];
+  const selectLanguage = (code) => {
+    if (homeUrls[code]) window.location.assign(homeUrls[code] + window.location.hash);
+    else setLanguage(code);
+  };
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -162,7 +166,7 @@ function App({ adminUrl, legalBase }) {
   return (
     <MotionConfig reducedMotion="user">
       <a className="skip-link" href="#main">{labels.skip}</a>
-      <Header labels={labels} language={language} setLanguage={setLanguage} adminUrl={adminUrl} />
+      <Header labels={labels} language={language} setLanguage={selectLanguage} adminUrl={adminUrl} />
       <main id="main">
         <Hero labels={labels.hero} images={labels.image} language={language} />
         <FeatureSection id="features" labels={labels.handbook} screen="handbook" language={language}><Notes items={labels.handbook[4]} /></FeatureSection>
@@ -176,12 +180,15 @@ function App({ adminUrl, legalBase }) {
         <Faq data={labels.faq} />
       </main>
       <footer className="footer"><div className="wrap footer-inner"><Brand label={labels.home} /><p>{labels.footer}</p><nav className="footer-legal">
-        {Object.entries(legalPages[language]).map(([page, label]) => <a key={page} href={`${legalBase}/${page}?lang=${language}`}>{label}</a>)}
+        {Object.entries(legalPages[language]).map(([page, label]) => (
+          <a key={page} href={homeUrls[language] ? `${homeUrls[language]}/${page}` : `${legacyLegalBase}/${page}?lang=${language}`}>{label}</a>
+        ))}
       </nav><a className="qla-wordmark" href="https://qla.dev/">qla<span>.dev</span></a><a href={adminUrl}>{labels.admin}</a></div></footer>
     </MotionConfig>
   );
 }
 
 const root = document.getElementById('root');
-const legalBase = root.dataset.legalBase ?? root.dataset.adminUrl?.replace(/\/admin$/, '') ?? '';
-createRoot(root).render(<App adminUrl={root.dataset.adminUrl} legalBase={legalBase.replace(/\/$/, '')} />);
+const homeUrls = JSON.parse(root.dataset.homeUrls ?? '{}');
+const legacyLegalBase = (root.dataset.legalBase ?? '').replace(/\/$/, '');
+createRoot(root).render(<App adminUrl={root.dataset.adminUrl} homeUrls={homeUrls} initialLanguage={root.dataset.language} legacyLegalBase={legacyLegalBase} />);
