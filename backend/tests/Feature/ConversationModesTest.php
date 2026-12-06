@@ -6,6 +6,8 @@ use App\Models\Conversation;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ConversationModesTest extends TestCase
@@ -81,5 +83,45 @@ class ConversationModesTest extends TestCase
         $id = $this->postJson('/api/conversations', ['skill' => 'whisperer', 'mode' => 'high_quality_voice'])->assertCreated()->json('data.id');
         $this->postJson('/api/mark/realtime/session', ['conversation_id' => $id, 'mode' => 'high_quality_voice'])->assertOk();
         Http::assertSent(fn ($request) => $request['session']['output_modalities'] === ['text']);
+    }
+
+    public function test_linked_account_uses_five_free_replies_before_paid_credits(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-06 23:59:00', 'UTC'));
+        $user = auth()->user();
+        $this->getJson('/api/purchases')->assertOk()->assertJsonPath('data.daily_messages.limit', 0);
+        $user->update(['apple_id' => 'apple-test', 'google_id' => 'google-test']);
+        $this->getJson('/api/purchases')->assertOk()->assertJsonPath('data.messages', 6)
+            ->assertJsonPath('data.daily_messages.remaining', 5);
+
+        $conversation = $this->postJson('/api/conversations', ['skill' => 'consultant', 'mode' => 'text_text'])
+            ->assertCreated()->json('data.id');
+        $send = fn (string $id) => $this->postJson('/api/messages', [
+            'conversation_id' => $conversation, 'mode' => 'text_text', 'body' => 'Hello', 'client_turn_id' => $id,
+        ]);
+
+        config(['services.openrouter.key' => '']);
+        $send((string) Str::uuid())->assertStatus(503);
+        config(['services.openrouter.key' => 'test']);
+        $this->getJson('/api/purchases')->assertJsonPath('data.daily_messages.remaining', 5);
+        foreach (range(4, 0) as $remaining) {
+            $id = (string) Str::uuid();
+            $send($id)->assertCreated();
+            $send($id)->assertCreated();
+            $user->refresh();
+            $this->getJson('/api/purchases')->assertJsonPath('data.daily_messages.remaining', $remaining)
+                ->assertJsonPath('data.paid_messages', 1);
+        }
+        $send((string) Str::uuid())->assertCreated();
+        $send((string) Str::uuid())->assertStatus(402);
+
+        $this->travel(1)->minutes();
+        $user->update(['apple_id' => null]);
+        $user->refresh();
+        $this->getJson('/api/purchases')->assertJsonPath('data.daily_messages.remaining', 5)
+            ->assertJsonPath('data.paid_messages', 0);
+        $send((string) Str::uuid())->assertCreated();
+        $user->refresh();
+        $this->getJson('/api/purchases')->assertJsonPath('data.daily_messages.remaining', 4);
     }
 }

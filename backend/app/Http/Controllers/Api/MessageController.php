@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Message;
-use App\Models\User;
+use App\Services\MarkMessageCredits;
 use App\Services\MarkResponder;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -63,9 +63,7 @@ class MessageController extends Controller
                     $reply = $conversation->messages()->where('realtime_item_id', 'reply_'.$data['client_turn_id'])->firstOrFail();
                     return [$sent, $reply, null];
                 }
-                $charged = User::whereKey($request->user()->id)->where('messages_balance', '>', 0)
-                    ->decrement('messages_balance');
-                abort_unless($charged, 402, 'No message credits remaining.');
+                MarkMessageCredits::spend($request->user()->id);
 
                 $opening = ! $conversation->messages()->exists() ? $mark->open($conversation) : null;
                 $sent = Message::create([

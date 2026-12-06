@@ -121,10 +121,14 @@ class PurchaseController extends Controller
         return $this->balanceResponse($user, 'Recharged +100 messages, +100 minutes.');
     }
 
-    private function balanceResponse($user, string $message = 'OK'): JsonResponse
+    private function balanceResponse(User $user, string $message = 'OK'): JsonResponse
     {
+        $daily = \App\Services\MarkMessageCredits::daily($user);
+
         return ApiResponse::ok([
-            'messages' => $user->messages_balance,
+            'messages' => $user->messages_balance + $daily['remaining'],
+            'paid_messages' => $user->messages_balance,
+            'daily_messages' => $daily,
             'voice_minutes' => $user->voice_minutes_balance,
             'subscription_tier' => $user->subscription_tier,
             'subscription_expires_at' => $user->subscription_expires_at?->toIso8601String(),
