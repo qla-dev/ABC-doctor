@@ -26,7 +26,7 @@ class ConversationController extends Controller
         $kind = $filter['study_kind'] ?? null;
         $inProgress = $request->boolean('study_in_progress');
         $conversations = Conversation::query()->where('user_id', $request->user()->id)
-            ->with('skill')
+            ->with(['skill', 'attempt:id,conversation_id,status'])
             ->when($request->query('skill'), fn ($q, $key) => $q->whereHas('skill', fn ($s) => $s->where('key', $key)))
             ->when($kind || $inProgress, function ($query) use ($kind, $quizItems) {
                 $query->where(function ($context) use ($kind) {
@@ -40,7 +40,7 @@ class ConversationController extends Controller
                 })->whereHas('messages', $quizItems)
                     ->withCount(['messages as study_item_count' => $quizItems]);
             })
-            ->orderByDesc('last_message_at')
+            ->orderByRaw('COALESCE(last_message_at, created_at) DESC')
             ->orderByDesc('id')
             ->when($kind === null && ! $inProgress, fn ($query) => $query->limit(50))
             ->get();

@@ -269,7 +269,7 @@ class MarkResponder
             $messages[] = ['role' => 'user', 'content' => (string) $conversation->skill->opening_prompt];
         }
 
-        $history = $conversation->messages()
+        $history = $conversation->dialogue()
             ->whereIn('role', [Message::ROLE_USER, Message::ROLE_ASSISTANT])
             ->get();
 

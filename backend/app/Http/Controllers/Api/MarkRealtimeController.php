@@ -163,7 +163,7 @@ class MarkRealtimeController extends Controller
         abort_if($balance <= 0, 402, 'No voice minutes remaining.');
 
         try {
-            $history = $conversation->messages()->whereIn('role', ['user', 'assistant'])
+            $history = $conversation->dialogue()->whereIn('role', ['user', 'assistant'])
                 ->get(['id', 'role', 'body'])->toArray();
             $opens = $skill->opens_conversation && count($history) === 0;
             $instructions = app(MarkInstructions::class)->for($conversation, voice: true);

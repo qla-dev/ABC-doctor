@@ -42,6 +42,33 @@ class PracticeTest extends TestCase
         }
     }
 
+    public function test_review_command_and_patient_history(): void
+    {
+        Queue::fake();
+        $procedure = $this->start();
+        $this->assertNotEmpty($procedure['last_message_at']);
+        $patient = Conversation::create([
+            'user_id' => $this->doctor->id, 'mark_skill_id' => $procedure['mark_skill_id'],
+            'patient_case' => ['name' => 'Ana', 'opening_line' => 'Hello', 'secret' => 'hidden'],
+            'modality' => 'text',
+        ]);
+        foreach ([$procedure['id'], $patient->id] as $id) {
+            $this->postJson('/api/messages', ['conversation_id' => $id, 'body' => 'zavrsi provjeru', 'modality' => 'text'])
+                ->assertCreated()->assertJsonPath('data.reply.meta.review_confirmation', true);
+        }
+        Queue::assertNothingPushed();
+        $this->postJson("/api/practice/$patient->id/finish")->assertOk();
+        $this->postJson("/api/practice/$patient->id/finish")->assertOk();
+        Queue::assertPushed(EvaluatePractice::class, 1);
+        $attempt = $patient->attempt;
+        (new EvaluatePractice($attempt->id, $attempt->evaluation_revision))->handle(app(PracticeAi::class));
+        $this->getJson("/api/practice/$patient->id")->assertOk()->assertJsonPath('data.status', 'completed')
+            ->assertJsonPath('data.report.score', null)->assertDontSee('hidden');
+        $this->getJson('/api/conversations')->assertOk()->assertDontSee('hidden')
+            ->assertJsonFragment(['is_practice' => false, 'review_status' => 'completed'])
+            ->assertJsonFragment(['is_practice' => true, 'review_status' => 'active']);
+    }
+
     private function start(): array
     {
         return $this->actingAs($this->doctor, 'sanctum')->postJson('/api/practice/start', [])->assertCreated()->json('data');

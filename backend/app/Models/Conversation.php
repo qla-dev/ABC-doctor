@@ -12,11 +12,19 @@ class Conversation extends Model
 {
     protected $fillable = ['user_id', 'mark_skill_id', 'modality', 'voice', 'context', 'patient_case', 'title', 'last_message_at'];
 
-    protected $hidden = ['patient_case'];
+    protected $hidden = ['patient_case', 'attempt'];
 
-    protected $appends = ['patient', 'is_practice'];
+    protected $appends = ['patient', 'is_practice', 'review_status'];
 
-    public function getIsPracticeAttribute(): bool { return $this->attempt()->exists(); }
+    public function getIsPracticeAttribute(): bool
+    {
+        return ! $this->patient_case && $this->attempt !== null;
+    }
+
+    public function getReviewStatusAttribute(): ?string
+    {
+        return $this->attempt?->status;
+    }
 
     protected function casts(): array
     {
@@ -44,6 +52,12 @@ class Conversation extends Model
     public function skill(): BelongsTo
     {
         return $this->belongsTo(MarkSkill::class, 'mark_skill_id');
+    }
+
+    /** Keep review controls in chat history, outside the simulated encounter. */
+    public function dialogue(): HasMany
+    {
+        return $this->messages()->whereNull('meta->review_confirmation');
     }
 
     public function messages(): HasMany

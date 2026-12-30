@@ -63,6 +63,27 @@ class MessageController extends Controller
                     $reply = $conversation->messages()->where('realtime_item_id', 'reply_'.$data['client_turn_id'])->firstOrFail();
                     return [$sent, $reply, null];
                 }
+                abort_if($conversation->attempt && $conversation->attempt->status !== 'active', 409, 'This exercise has ended.');
+                $confirm = ($conversation->patient_case || $conversation->attempt)
+                    && preg_match('/^(?:zavr[šs]i\s+provjeru|finish\s+review|prüfung\s+beenden)[.!?]*$/iu', trim($data['body']));
+                if ($confirm) {
+                    $question = match ($request->getPreferredLanguage(['bs', 'en', 'de'])) {
+                        'en' => 'Are you sure you want to end this session and see your review?',
+                        'de' => 'Möchtest du die Übung wirklich beenden und die Auswertung ansehen?',
+                        default => 'Da li ste sigurni da želite završiti vježbu i pregledati rezultate?',
+                    };
+                    $common = ['conversation_id' => $conversation->id, 'sent_at' => now(), 'meta' => ['review_confirmation' => true]];
+                    $sent = Message::create($common + [
+                        'role' => Message::ROLE_USER, 'body' => $data['body'], 'modality' => $modality, 'realtime_item_id' => $key,
+                    ]);
+                    $reply = Message::create($common + [
+                        'role' => Message::ROLE_ASSISTANT, 'body' => $question, 'modality' => 'text',
+                        'realtime_item_id' => $key ? 'reply_'.$data['client_turn_id'] : null,
+                    ]);
+                    $conversation->update(['last_message_at' => $reply->sent_at]);
+
+                    return [$sent, $reply, null];
+                }
                 MarkMessageCredits::spend($request->user()->id);
 
                 $opening = ! $conversation->messages()->exists() ? $mark->open($conversation) : null;

@@ -40,7 +40,7 @@ class Practice
             $w = $preview ? $workflow->only('name', 'purpose', 'brief', 'stages', 'criteria', 'advanced') : $workflow->published;
             $c = $preview ? $case->only('name', 'story', 'visible', 'discover', 'explanation', 'criteria', 'references') : $case->published;
             $prefs = array_filter(['gender' => $gender, 'age_band' => $ageBand]);
-            $conversation = Conversation::create(['user_id' => $user->id, 'mark_skill_id' => MarkSkill::where('key', 'patient_simulator')->firstOrFail()->id, 'modality' => 'voice', 'voice' => 'marin', 'title' => $w['name']]);
+            $conversation = Conversation::create(['user_id' => $user->id, 'mark_skill_id' => MarkSkill::where('key', 'patient_simulator')->firstOrFail()->id, 'modality' => 'voice', 'voice' => 'marin', 'title' => $w['name'], 'last_message_at' => now()]);
             $snapshot = ['workflow' => $w, 'case' => $c, 'preview' => (bool) $preview, 'patient_preferences' => $prefs ?: null];
             if ($difficulty !== null) {
                 $snapshot['difficulty'] = $difficulty;
@@ -49,6 +49,28 @@ class Practice
 
             return $conversation;
         });
+    }
+
+    public static function patientReview(Conversation $conversation): PracticeAttempt
+    {
+        $criteria = [
+            'Explore the presenting complaint and relevant history.',
+            'Check relevant risk factors and warning signs.',
+            'Explain the assessment using the available case findings.',
+            'Communicate an appropriate plan and follow-up to the patient.',
+        ];
+
+        return $conversation->attempt()->create([
+            'user_id' => $conversation->user_id,
+            'workflow_id' => null,
+            'snapshot' => [
+                'workflow' => [
+                    'brief' => $conversation->patient['name'],
+                    'criteria' => array_map(fn ($text) => ['text' => $text], $criteria),
+                ],
+                'case' => ['visible' => $conversation->patient['symptoms'] ?? '', 'patient' => $conversation->patient_case],
+            ],
+        ]);
     }
 
     public function instructions(PracticeAttempt $a): string

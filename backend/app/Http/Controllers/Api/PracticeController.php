@@ -98,15 +98,24 @@ class PracticeController extends Controller
     public function finish(Request $request, Conversation $conversation)
     {
         $data = $request->validate(['transcript_complete'=>'sometimes|boolean']);
-        if (($data['transcript_complete'] ?? true) === false) $conversation->attempt->events()->firstOrCreate(['event_key'=>'transcript_gap'],['kind'=>'transcript_gap','payload'=>['description'=>'Some audio was not transcribed before the call ended.']]);
-        $a = DB::transaction(function () use ($conversation) {
-            $a = $conversation->attempt()->lockForUpdate()->firstOrFail();
+        $a = DB::transaction(function () use ($conversation, $data) {
+            $thread = Conversation::whereKey($conversation->id)->lockForUpdate()->firstOrFail();
+            $a = $thread->attempt()->lockForUpdate()->first();
+            if (! $a) {
+                abort_unless($thread->patient_case, 404);
+                $a = Practice::patientReview($thread);
+            }
+            if (($data['transcript_complete'] ?? true) === false) {
+                $a->events()->firstOrCreate(['event_key' => 'transcript_gap'], [
+                    'kind' => 'transcript_gap', 'payload' => ['description' => 'Some audio was not transcribed before the call ended.'],
+                ]);
+            }
             if (in_array($a->status, ['active', 'evaluation_failed'])) {
                 $a->update(['status' => 'evaluating', 'evaluation_revision' => $a->evaluation_revision + 1]);
                 EvaluatePractice::dispatch($a->id, $a->evaluation_revision)->onConnection(config('practice.evaluation_connection'))->afterCommit();
             }
 
-return $a;
+            return $a;
         });
 
         return ApiResponse::ok(['status' => $a->status]);
