@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\OtaController;
 use App\Http\Controllers\Api\MarkRealtimeController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\MessageController;
@@ -14,6 +15,12 @@ use Illuminate\Support\Facades\Route;
  *
  * Sanctum authenticates mobile clients; conversation policies enforce ownership.
  */
+
+Route::prefix('ota')->group(function () {
+    Route::get('manifest', [OtaController::class, 'manifest'])->name('api.ota.manifest');
+    Route::get('assets/{filename}', [OtaController::class, 'asset'])
+        ->where('filename', '[A-Za-z0-9_-]{43}\.[a-z0-9]+')->name('api.ota.asset');
+});
 
 Route::get('health', fn () => \App\Support\ApiResponse::ok(
     ['status' => 'ok', 'timestamp' => now()->toIso8601String()],
