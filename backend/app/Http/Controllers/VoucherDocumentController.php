@@ -19,7 +19,7 @@ class VoucherDocumentController extends Controller
 
     public function pdf(Voucher $voucher): Response
     {
-        $link = route('vouchers.open', ['code' => $voucher->code]);
+        $link = 'https://app.abc-doctors.com'.route('vouchers.open', ['code' => $voucher->code], false);
         $qr = (new QRCode(new QROptions(['svgUseFillAttributes' => true])))->render($link);
         $doctors = 'data:image/jpeg;base64,'.base64_encode(file_get_contents(resource_path('images/voucher-doctors.jpg')));
 

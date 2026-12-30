@@ -16,8 +16,17 @@
 <body>
     <main>
         <h1>ABC Doctors Voucher</h1>
-        <p>Open ABC Doctors and sign in to redeem your voucher.</p>
-        <a href="{{ $appLink }}">Open ABC Doctors</a>
+        <p>If ABC Doctors doesn’t open automatically, tap the button below. Sign in and confirm your voucher in the app.</p>
+        <a id="open-app" href="{{ $appLink }}">Open ABC Doctors</a>
+        <p>Need the app? Install it and scan the same QR code again.</p>
+        <a href="https://apps.apple.com/app/id6813987364">App Store</a>
     </main>
+    <script>
+        const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (mobile && document.visibilityState === 'visible') {
+            window.location.href = document.getElementById('open-app').href;
+        }
+    </script>
 </body>
 </html>

@@ -66,6 +66,26 @@ class VoucherTest extends TestCase
         $this->postJson('/api/vouchers/redeem', ['code' => str_repeat('F', 24)])->assertNotFound();
     }
 
+    public function test_only_an_admin_can_add_credits_to_a_selected_user(): void
+    {
+        $user = User::factory()->create(['messages_balance' => 3, 'voice_minutes_balance' => 2]);
+        $this->actingAs($user);
+        $this->assertFalse(\App\Filament\Resources\UserResource::canAccess());
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
+        Livewire::test(\App\Filament\Resources\UserResource\Pages\ManageRecords::class)
+            ->callTableAction('addCredits', $user, ['kind' => 'messages', 'amount' => 10])
+            ->assertHasNoActionErrors()
+            ->callTableAction('addCredits', $user, ['kind' => 'minutes', 'amount' => 4])
+            ->assertHasNoActionErrors()
+            ->callTableAction('addCredits', $user, ['kind' => 'minutes', 'amount' => -1])
+            ->assertHasActionErrors(['amount']);
+        $this->assertSame(13, $user->fresh()->messages_balance);
+        $this->assertSame(6, $user->fresh()->voice_minutes_balance);
+        $this->assertSame(0, $admin->fresh()->messages_balance);
+    }
+
     public function test_admin_can_issue_a_voucher_and_open_its_pdf(): void
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
@@ -79,7 +99,9 @@ class VoucherTest extends TestCase
             ->assertHeader('Content-Type', 'application/pdf');
         $this->assertStringStartsWith('%PDF-', $response->getContent());
         $this->get(route('vouchers.open', ['code' => $voucher->code]))
-            ->assertOk()->assertSee('abcdoctor://voucher?code='.$voucher->code);
+            ->assertOk()->assertSee('abcdoctor://voucher?code='.$voucher->code)
+            ->assertSee('window.location.href')->assertSee('Open ABC Doctors');
+        $this->assertNull($voucher->fresh()->redeemed_at);
         $this->get('/voucher')->assertNotFound();
 
         $this->actingAs(User::factory()->create())
