@@ -98,7 +98,7 @@ class PracticeController extends Controller
     public function finish(Request $request, Conversation $conversation)
     {
         $data = $request->validate(['transcript_complete'=>'sometimes|boolean']);
-        $a = DB::transaction(function () use ($conversation, $data) {
+        [$a, $evaluate] = DB::transaction(function () use ($conversation, $data) {
             $thread = Conversation::whereKey($conversation->id)->lockForUpdate()->firstOrFail();
             $a = $thread->attempt()->lockForUpdate()->first();
             if (! $a) {
@@ -110,13 +110,30 @@ class PracticeController extends Controller
                     'kind' => 'transcript_gap', 'payload' => ['description' => 'Some audio was not transcribed before the call ended.'],
                 ]);
             }
-            if (in_array($a->status, ['active', 'evaluation_failed'])) {
+            // A worker killed mid-request may never run the job's failed() callback.
+            $stalled = $a->status === 'evaluating'
+                && $a->updated_at->lte(now()->subSeconds(EvaluatePractice::TIMEOUT_SECONDS));
+            $evaluate = $stalled || in_array($a->status, ['active', 'evaluation_failed'], true);
+            if ($evaluate) {
                 $a->update(['status' => 'evaluating', 'evaluation_revision' => $a->evaluation_revision + 1]);
-                EvaluatePractice::dispatch($a->id, $a->evaluation_revision)->onConnection(config('practice.evaluation_connection'))->afterCommit();
             }
 
-            return $a;
+            return [$a, $evaluate];
         });
+
+        // Run only after releasing the conversation lock. On shared hosting the job
+        // runs synchronously and may already have completed or failed by response time.
+        if ($evaluate) {
+            try {
+                EvaluatePractice::dispatch($a->id, $a->evaluation_revision)->onConnection(config('practice.evaluation_connection'))->afterCommit();
+            } catch (\Throwable $error) {
+                if ($a->fresh()?->status !== 'evaluation_failed') {
+                    throw $error;
+                }
+                report($error);
+            }
+            $a->refresh();
+        }
 
         return ApiResponse::ok(['status' => $a->status]);
     }

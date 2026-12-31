@@ -47,17 +47,15 @@ class PracticeTest extends TestCase
         Queue::fake();
         $procedure = $this->start();
         $this->assertNotEmpty($procedure['last_message_at']);
-        $patient = Conversation::create([
-            'user_id' => $this->doctor->id, 'mark_skill_id' => $procedure['mark_skill_id'],
-            'patient_case' => ['name' => 'Ana', 'opening_line' => 'Hello', 'secret' => 'hidden'],
-            'modality' => 'text',
-        ]);
+        $patient = $this->patient();
         foreach ([$procedure['id'], $patient->id] as $id) {
             $this->postJson('/api/messages', ['conversation_id' => $id, 'body' => 'zavrsi provjeru', 'modality' => 'text'])
                 ->assertCreated()->assertJsonPath('data.reply.meta.review_confirmation', true);
         }
         Queue::assertNothingPushed();
-        $this->postJson("/api/practice/$patient->id/finish")->assertOk();
+        $this->postJson("/api/practice/$patient->id/finish")->assertOk()->assertJsonPath('data.status', 'evaluating');
+        Queue::assertPushed(EvaluatePractice::class, 1);
+        $this->getJson("/api/practice/$patient->id")->assertOk()->assertJsonPath('data.status', 'evaluating');
         $this->postJson("/api/practice/$patient->id/finish")->assertOk();
         Queue::assertPushed(EvaluatePractice::class, 1);
         $attempt = $patient->attempt;
@@ -67,6 +65,83 @@ class PracticeTest extends TestCase
         $this->getJson('/api/conversations')->assertOk()->assertDontSee('hidden')
             ->assertJsonFragment(['is_practice' => false, 'review_status' => 'completed'])
             ->assertJsonFragment(['is_practice' => true, 'review_status' => 'active']);
+    }
+
+    public function test_first_finish_returns_the_scored_patient_report_with_or_without_confirmation(): void
+    {
+        $this->actingAs($this->doctor, 'sanctum');
+        $this->mock(PracticeAi::class, function ($mock) {
+            $mock->shouldReceive('json')->times(2)->andReturnUsing(function ($prompt, $data) {
+                $this->assertSame(['How long?'], $data['transcript']->pluck('body')->all());
+                return [
+                    'summary' => 'Reviewed once', 'strengths' => [], 'improvements' => [],
+                    'critical_errors' => [], 'provisional' => false,
+                    'criteria' => array_map(fn ($index) => [
+                        'index' => $index, 'status' => 'met', 'feedback' => 'Recorded',
+                        'evidence' => [$data['transcript']->first()->id],
+                    ], array_keys($data['criteria'])),
+                ];
+            });
+        });
+        foreach ([false, true] as $embedded) {
+            $patient = $this->patient();
+            $patient->messages()->create(['role' => 'user', 'body' => 'How long?', 'modality' => 'text', 'sent_at' => now()]);
+            if ($embedded) {
+                $this->postJson('/api/messages', ['conversation_id' => $patient->id, 'body' => 'Završi provjeru!', 'modality' => 'text'])
+                    ->assertCreated()->assertJsonPath('data.reply.meta.review_confirmation', true);
+                $this->assertFalse($patient->attempt()->exists());
+            }
+            $url = "/api/practice/$patient->id";
+            $this->postJson("$url/finish")->assertOk()->assertJsonPath('data.status', 'completed');
+            $this->getJson($url)->assertOk()->assertJsonPath('data.report.summary', 'Reviewed once')
+                ->assertJsonPath('data.report.score', 100)->assertDontSee('hidden');
+            $this->getJson("/api/conversations/$patient->id")->assertJsonPath('data.review_status', 'completed');
+            $this->postJson("$url/finish")->assertOk()->assertJsonPath('data.status', 'completed');
+            $this->assertSame(1, $patient->attempt->evaluation_revision);
+        }
+    }
+
+    public function test_failed_review_can_be_retried_without_leaving_results(): void
+    {
+        $this->actingAs($this->doctor, 'sanctum');
+        $patient = $this->patient();
+        $patient->messages()->create(['role' => 'user', 'body' => 'How long?', 'modality' => 'text', 'sent_at' => now()]);
+        $this->mock(PracticeAi::class, fn ($mock) => $mock->shouldReceive('json')->once()->andThrow(new \RuntimeException('Unavailable')));
+        $url = "/api/practice/$patient->id";
+        $this->postJson("$url/finish")->assertOk()->assertJsonPath('data.status', 'evaluation_failed');
+        $this->getJson($url)->assertJsonPath('data.status', 'evaluation_failed');
+        Queue::fake();
+        $this->postJson("$url/finish")->assertOk()->assertJsonPath('data.status', 'evaluating');
+        $this->postJson("$url/finish")->assertOk();
+        Queue::assertPushed(EvaluatePractice::class, 1);
+        $this->travel(EvaluatePractice::TIMEOUT_SECONDS + 1)->seconds();
+        $this->postJson("$url/finish")->assertOk()->assertJsonPath('data.status', 'evaluating');
+        Queue::assertPushed(EvaluatePractice::class, 2);
+        $this->assertSame(3, $patient->attempt->evaluation_revision);
+    }
+
+    private function patient(): Conversation
+    {
+        return Conversation::create([
+            'user_id' => $this->doctor->id, 'mark_skill_id' => MarkSkill::where('key', 'patient_simulator')->firstOrFail()->id,
+            'patient_case' => ['name' => 'Ana', 'opening_line' => 'Hello', 'secret' => 'hidden'],
+            'modality' => 'text',
+        ]);
+    }
+
+    public function test_background_xp_sync_does_not_consume_the_review_rate_limit(): void
+    {
+        $this->actingAs($this->doctor, 'sanctum');
+        $patient = $this->patient();
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/learning/xp', ['days' => []])->assertOk();
+        }
+        $url = "/api/practice/$patient->id/finish";
+        $this->postJson($url)->assertOk()->assertJsonPath('data.status', 'completed');
+        for ($i = 1; $i < 10; $i++) {
+            $this->postJson($url)->assertOk();
+        }
+        $this->postJson($url)->assertTooManyRequests();
     }
 
     private function start(): array

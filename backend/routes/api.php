@@ -80,5 +80,5 @@ Route::put('practice/preferences', [\App\Http\Controllers\Api\PracticeController
 Route::post('practice/start', [\App\Http\Controllers\Api\PracticeController::class,'start']);
 Route::get('practice/{conversation}', [\App\Http\Controllers\Api\PracticeController::class,'show']);
 Route::post('practice/{conversation}/events', [\App\Http\Controllers\Api\PracticeController::class,'event']);
-Route::post('practice/{conversation}/finish', [\App\Http\Controllers\Api\PracticeController::class,'finish'])->middleware('throttle:10,1');
+Route::post('practice/{conversation}/finish', [\App\Http\Controllers\Api\PracticeController::class,'finish'])->middleware('throttle:10,1,practice-finish:');
 });

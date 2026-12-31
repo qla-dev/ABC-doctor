@@ -14,7 +14,9 @@ class EvaluatePractice implements ShouldQueue
 
     public int $tries = 2;
 
-    public int $timeout = 180;
+    public const TIMEOUT_SECONDS = 180;
+
+    public int $timeout = self::TIMEOUT_SECONDS;
 
     public function __construct(public int $attemptId, public int $revision) {}
 
